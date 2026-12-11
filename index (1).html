@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b68">
+<title>Evaluation Report Register</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#172033;background:#f3f6fb}
+*{box-sizing:border-box}body{margin:0;padding:14px}.wrap{max-width:1250px;margin:auto}
+header{background:#173b68;color:#fff;padding:20px;border-radius:16px;margin-bottom:14px}
+h1{font-size:clamp(22px,4vw,30px);margin:0 0 5px}header p{margin:0;color:#dce9f8}
+.panel{background:white;border:1px solid #dce3ed;border-radius:14px;padding:15px;margin:13px 0;box-shadow:0 3px 12px #152b4b0a}
+h2{font-size:19px;margin:0 0 12px}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+button,.filebtn{border:0;border-radius:9px;padding:10px 14px;background:#1d5b9e;color:white;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+button.secondary,.filebtn.secondary{background:#e8eef6;color:#173b68}button.danger{background:#a73535}button:disabled{opacity:.45;cursor:not-allowed}
+.hint{font-size:13px;color:#596579;line-height:1.5}.meta{display:flex;gap:12px;flex-wrap:wrap}
+.meta label{font-size:13px;color:#475569}.meta input{display:block;margin-top:4px;padding:9px;border:1px solid #cbd5e1;border-radius:8px}
+#video{width:100%;max-height:390px;background:#101820;border-radius:10px;display:none;margin-top:10px}
+#preview{max-width:100%;max-height:330px;display:none;margin-top:10px;border-radius:8px}
+textarea{width:100%;min-height:100px;border:1px solid #cbd5e1;border-radius:8px;padding:10px;font:13px/1.45 ui-monospace,monospace}
+.status{font-weight:650;margin:8px 0}.pill{display:inline-block;padding:4px 8px;border-radius:99px;background:#edf3fa;color:#24496f;font-size:12px;font-weight:700}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:1020px;font-size:13px}
+th,td{border:1px solid #cbd5e1;padding:6px;text-align:center}thead th{background:#eaf1f9;color:#173b68}
+th.subject,td.subject{text-align:left;min-width:165px;font-weight:650}
+td input{width:58px;max-width:100%;padding:7px 2px;text-align:center;border:1px solid #cbd5e1;border-radius:6px;font-size:14px}
+td input.invalid{border:2px solid #c43b3b;background:#fff1f1}
+td input:focus{outline:2px solid #75a9df;border-color:#1d5b9e}
+.calc{font-weight:700;background:#f7faff}.grade{font-weight:800}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
+.stat{background:#f1f6fc;border-radius:10px;padding:12px}.stat small{color:#52647b;display:block}.stat strong{font-size:22px;color:#173b68}
+.gradeScale{display:flex;gap:7px;flex-wrap:wrap}.gradeScale span{background:#f1f5f9;padding:7px 9px;border-radius:7px;font-size:12px}
+.checks{display:flex;gap:12px;flex-wrap:wrap}.checks label{font-size:13px;display:flex;gap:5px;align-items:center}
+.note{background:#fff8e8;border:1px solid #f0d99e;padding:10px;border-radius:9px;color:#674b13;font-size:13px}
+.good{color:#177245}.warn{color:#a15b00}.bad{color:#b42318}
+footer{font-size:12px;color:#667085;text-align:center;padding:10px}
+@media print{body{background:#fff;padding:0}.noprint,header p,footer{display:none!important}.panel{box-shadow:none;border:0;padding:4px}header{background:#fff;color:#000;padding:5px}header h1{font-size:18px}table{font-size:9px;min-width:0}td input{border:0;padding:1px;width:35px;font-size:10px}.tablewrap{overflow:visible}.summary{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Evaluation Report Register</h1><p>Camera-assisted OCR • flexible subject rows • automatic totals, averages and grades</p></header>
+
+<section class="panel noprint">
+<h2>1. Scan a register (optional)</h2>
+<div class="row">
+<button id="startCam">Open camera</button><button id="capture" class="secondary" disabled>Capture & analyse</button>
+<label class="filebtn secondary">Upload photo <input id="photo" type="file" accept="image/*" capture="environment" hidden></label>
+<button id="stopCam" class="secondary" disabled>Close camera</button>
+</div>
+<video id="video" autoplay playsinline></video><canvas id="canvas" hidden></canvas><img id="preview" alt="Register preview">
+<div id="scanStatus" class="status" aria-live="polite">Ready. You can also type marks directly in the table.</div>
+<div class="row"><span class="pill" id="confidence">OCR confidence: —</span><span class="pill" id="imageInfo">Image checks: —</span></div>
+<p class="hint">The scanner uses OCR plus image enhancement and validation checks. It extracts text and flags doubtful numbers; it does not silently guess which handwritten number belongs in which cell. Always verify the marks before printing.</p>
+<label class="hint" for="ocrText">Recognised text (editable):</label>
+<textarea id="ocrText" placeholder="OCR text will appear here after scanning…"></textarea>
+<div class="row" style="margin-top:8px">
+<button id="rerun" class="secondary" disabled>Run OCR again (enhanced)</button>
+<button id="copyText" class="secondary">Copy recognised text</button>
+</div>
+<div id="validation" class="hint" style="margin-top:8px"></div>
+</section>
+
+<section class="panel">
+<h2>2. Student details</h2>
+<div class="meta">
+<label>Student name<input id="student" placeholder="Student name"></label>
+<label>Class<input id="className" value="IX-C"></label>
+<label>Academic year<input id="year" value="2026"></label>
+</div>
+</section>
+
+<section class="panel">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">3. Marks entry</h2>
+<div class="row noprint"><button id="addSubject" class="secondary">+ Add subject</button><button id="clear" class="secondary">Clear marks</button><button id="print">Print report</button><button id="csv" class="secondary">Download CSV</button></div></div>
+<p class="hint">You may remove a subject row or add a missing one. Leave an unknown mark blank: the row will be marked incomplete instead of treating the missing value as zero.</p>
+<div class="tablewrap"><table id="marksTable">
+<thead>
+<tr><th class="subject" rowspan="2">Subject</th><th colspan="3">1st Term (F1)</th><th colspan="3">2nd Term (F2)</th><th colspan="3">3rd Term (F3)</th><th rowspan="2">Grand total</th><th rowspan="2">Average %</th><th rowspan="2">Grade</th><th class="noprint" rowspan="2">Remove</th></tr>
+<tr><th>Summative<br>/40</th><th>Internal<br>/10</th><th>Total<br>/50</th><th>Summative<br>/40</th><th>Internal<br>/10</th><th>Total<br>/50</th><th>Summative<br>/90</th><th>Internal<br>/10</th><th>Total<br>/100</th></tr>
+</thead><tbody id="body"></tbody></table></div>
+<div class="note" style="margin-top:10px">If a whole term column is absent from the source register, do not enter a guessed mark. This version keeps the standard assessment structure; incomplete rows are clearly flagged. Ask your school before treating an unavailable assessment as zero or excluding it.</div>
+</section>
+
+<section class="panel">
+<h2>4. Result summary</h2>
+<div class="summary">
+<div class="stat"><small>Grand total (completed subjects)</small><strong id="grandAll">0</strong></div>
+<div class="stat"><small>Sum of averages excluding Arabic</small><strong id="sumAvg">0</strong></div>
+<div class="stat"><small>Mean average excluding Arabic</small><strong id="meanAvg">—</strong></div>
+<div class="stat"><small>Completed subjects</small><strong id="complete">0</strong></div>
+</div>
+<p class="hint">For a complete row, average = grand total ÷ 2. The non-Arabic sum adds the percentage averages of completed subjects except Arabic; the mean divides that sum by the number of completed non-Arabic subjects.</p>
+<div class="gradeScale"><span>A+ : 90–100%</span><span>A : 80–89%</span><span>B+ : 70–79%</span><span>B : 60–69%</span><span>C+ : 45–59%</span><span>C : 25–44%</span><span>D : Below 25%</span></div>
+</section>
+<footer>Standalone GitHub Pages app. OCR requires an internet connection to load its recognition library; marks calculations work offline after the page is loaded.</footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+const standard=["1st Language Bengali","2nd Language English","Mathematics","Physical Science","Life Science","History","Geography","Arabic","Islam Parichay"];
+const fields=[["f1s",40],["f1i",10],["f2s",40],["f2i",10],["f3s",90],["f3i",10]];
+const body=document.getElementById("body");
+function addRow(name="New subject"){
+ const tr=document.createElement("tr");tr.dataset.subject=name;
+ let h=`<td class="subject"><input class="subjectName" value="${escapeHtml(name)}" aria-label="Subject name" style="width:150px;text-align:left"></td>`;
+ fields.forEach(([key,max])=>h+=`<td><input type="number" min="0" max="${max}" step="0.5" inputmode="decimal" data-field="${key}" aria-label="${key}, maximum ${max}"></td>`);
+ h+=`<td class="calc" data-out="grand">—</td><td class="calc" data-out="avg">—</td><td class="grade" data-out="grade">—</td><td class="noprint"><button class="danger remove" style="padding:6px 9px">×</button></td>`;
+ tr.innerHTML=h;body.appendChild(tr);calculate();
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+standard.forEach(addRow);
+function grade(v){if(v>=90)return"A+";if(v>=80)return"A";if(v>=70)return"B+";if(v>=60)return"B";if(v>=45)return"C+";if(v>=25)return"C";return"D";}
+function fmt(v){return Number.isInteger(v)?String(v):v.toFixed(1);}
+function calculate(){
+ let grandAll=0,sum=0,complete=0,nonArabicCount=0;
+ [...body.rows].forEach(tr=>{
+  let vals={},allFilled=true,valid=true,any=false;
+  tr.querySelectorAll("input[data-field]").forEach(inp=>{
+   const raw=inp.value,max=Number(inp.max);vals[inp.dataset.field]=raw===""?null:Number(raw);
+   inp.classList.toggle("invalid",raw!==""&&(Number(raw)<0||Number(raw)>max));
+   if(raw==="")allFilled=false;else{any=true;if(Number(raw)<0||Number(raw)>max)valid=false;}
+  });
+  const name=tr.querySelector(".subjectName").value.trim();
+  const sums=[["f1s","f1i"],["f2s","f2i"],["f3s","f3i"]].map(pair=>pair.every(k=>vals[k]!==null)?fmt(vals[pair[0]]+vals[pair[1]]):"—");
+  // Show term totals in the three total columns by inserting/updating display cells.
+  let inputs=[...tr.querySelectorAll("input[data-field]")];
+  let cells=[...tr.children];
+  [3,6,9].forEach((cellIndex,j)=>{let el=tr.querySelector(`[data-term="${j}"]`);if(!el){el=document.createElement("td");el.className="calc";el.dataset.term=j;tr.insertBefore(el,cells[cellIndex+1]||null);}el.textContent=sums[j];});
+  // Output cells are addressed by data attributes, independent of inserted total cells.
+  const all=fields.every(([k])=>vals[k]!==null);
+  const grand=fields.reduce((a,[k])=>a+(vals[k]??0),0);
+  const outGrand=tr.querySelector('[data-out="grand"]'),outAvg=tr.querySelector('[data-out="avg"]'),outGrade=tr.querySelector('[data-out="grade"]');
+  if(all&&valid&&any&&name){const avg=grand/2;outGrand.textContent=fmt(grand)+" / 200";outAvg.textContent=fmt(avg)+"%";outGrade.textContent=grade(avg);complete++;grandAll+=grand;if(name.toLowerCase()!=="arabic"){sum+=avg;nonArabicCount++;}}
+  else if(any){outGrand.textContent=fmt(grand)+" (partial)";outAvg.textContent="Incomplete";outGrade.textContent="Check marks";}
+  else{outGrand.textContent="—";outAvg.textContent="—";outGrade.textContent="—";}
+ });
+ document.getElementById("grandAll").textContent=fmt(grandAll);
+ document.getElementById("sumAvg").textContent=fmt(sum);
+ document.getElementById("meanAvg").textContent=nonArabicCount?fmt(sum/nonArabicCount)+"%":"—";
+ document.getElementById("complete").textContent=complete+" / "+body.rows.length;
+}
+body.addEventListener("input",calculate);
+body.addEventListener("click",e=>{if(e.target.classList.contains("remove")){e.target.closest("tr").remove();calculate();}});
+document.getElementById("addSubject").onclick=()=>addRow("New subject");
+document.getElementById("clear").onclick=()=>{if(confirm("Clear all marks?")){body.querySelectorAll('input[data-field]').forEach(x=>x.value="");calculate();}};
+document.getElementById("print").onclick=()=>window.print();
+document.getElementById("csv").onclick=()=>{
+ const rows=[["Subject",...fields.map(([k])=>k),"Grand Total","Average","Grade"]];
+ [...body.rows].forEach(tr=>rows.push([tr.querySelector(".subjectName").value,...fields.map(([k])=>tr.querySelector(`[data-field="${k}"]`).value),tr.querySelector('[data-out="grand"]').textContent,tr.querySelector('[data-out="avg"]').textContent,tr.querySelector('[data-out="grade"]').textContent]));
+ const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const a=document.createElement("a"),u=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.href=u;a.download="evaluation-report.csv";a.click();URL.revokeObjectURL(u);
+};
+
+let stream=null,lastImage=null;
+const video=document.getElementById("video"),canvas=document.getElementById("canvas"),preview=document.getElementById("preview"),status=document.getElementById("scanStatus"),ocr=document.getElementById("ocrText");
+async function startCamera(){
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});video.srcObject=stream;video.style.display="block";document.getElementById("capture").disabled=false;document.getElementById("stopCam").disabled=false;status.textContent="Camera ready. Keep the page flat, well-lit and inside the frame.";}
+ catch(e){status.textContent="Camera could not start. Allow camera access or use Upload photo. Camera requires HTTPS on GitHub Pages.";}
+}
+document.getElementById("startCam").onclick=startCamera;
+document.getElementById("stopCam").onclick=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.style.display="none";document.getElementById("capture").disabled=true;document.getElementById("stopCam").disabled=true;};
+document.getElementById("capture").onclick=()=>{if(!video.videoWidth)return;canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext("2d").drawImage(video,0,0);canvas.toBlob(b=>{lastImage=b;showImage(b);runOCR(b);},"image/jpeg",.95);};
+document.getElementById("photo").onchange=e=>{const f=e.target.files[0];if(f){lastImage=f;showImage(f);runOCR(f);}};
+function showImage(file){preview.src=URL.createObjectURL(file);preview.style.display="block";document.getElementById("rerun").disabled=false;document.getElementById("imageInfo").textContent="Image checks: loaded";}
+function enhance(file){
+ return new Promise((resolve,reject)=>{
+  const im=new Image(),url=URL.createObjectURL(file);
+  im.onload=()=>{
+   const scale=Math.min(2.2,Math.max(1,1800/Math.max(im.width,im.height)));
+   canvas.width=Math.round(im.width*scale);canvas.height=Math.round(im.height*scale);
+   const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(im,0,0,canvas.width,canvas.height);
+   const d=ctx.getImageData(0,0,canvas.width,canvas.height),p=d.data;
+   for(let i=0;i<p.length;i+=4){let y=.299*p[i]+.587*p[i+1]+.114*p[i+2];y=Math.max(0,Math.min(255,(y-128)*1.45+128));p[i]=p[i+1]=p[i+2]=y;}
+   ctx.putImageData(d,0,0);canvas.toBlob(b=>{URL.revokeObjectURL(url);b?resolve(b):reject(new Error("Enhancement failed"));},"image/png");
+  };im.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Image load failed"));};im.src=url;
+ });
+}
+async function runOCR(file){
+ if(!window.Tesseract){status.textContent="OCR library did not load. Check internet connection; manual entry still works.";return;}
+ status.textContent="Enhancing image and recognising text…";
+ document.getElementById("validation").textContent="";
+ try{
+  const processed=await enhance(file);
+  const result=await Tesseract.recognize(processed,"eng",{logger:m=>{if(m.status==="recognizing text")status.textContent="Recognising text… "+Math.round((m.progress||0)*100)+"%";}});
+  ocr.value=result.data.text;
+  const conf=Math.round(result.data.confidence||0);
+  document.getElementById("confidence").textContent="OCR confidence: "+conf+"%";
+  document.getElementById("confidence").className="pill "+(conf>=85?"good":conf>=65?"warn":"bad");
+  document.getElementById("imageInfo").textContent="Image checks: enhanced";
+  status.textContent="Scan complete. Review OCR text and verify every number in the marks table.";
+  validateOCR(result.data.text,conf);
+ }catch(e){status.textContent="Could not process this image. Try a sharper, brighter, straight-on photo.";}
+}
+function validateOCR(text,conf){
+ const lines=text.split(/\n/).map(x=>x.trim()).filter(Boolean);
+ const tokens=text.match(/\b\d{1,3}\b/g)||[];
+ const suspicious=tokens.filter(t=>Number(t)>100);
+ const hints=[];
+ if(conf<70)hints.push("Low OCR confidence: retake the photo in brighter light.");
+ if(lines.length<4)hints.push("Very little text found: check focus, crop and glare.");
+ if(suspicious.length)hints.push("Numbers above 100 detected ("+suspicious.slice(0,8).join(", ")+"): likely OCR noise; inspect them.");
+ hints.push(tokens.length+" number-like items detected. Compare each handwritten mark against the original.");
+ document.getElementById("validation").innerHTML=hints.map(x=>"• "+escapeHtml(x)).join("<br>");
+}
+document.getElementById("rerun").onclick=()=>lastImage&&runOCR(lastImage);
+document.getElementById("copyText").onclick=async()=>{try{await navigator.clipboard.writeText(ocr.value);status.textContent="Recognised text copied.";}catch(e){ocr.select();status.textContent="Select the text and copy it manually.";}};
+calculate();
+</script>
+</body></html>

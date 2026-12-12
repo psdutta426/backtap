@@ -1,209 +1,1376 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#173b68">
-<title>Evaluation Report Register</title>
-<style>
-:root{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#172033;background:#f3f6fb}
-*{box-sizing:border-box}body{margin:0;padding:14px}.wrap{max-width:1250px;margin:auto}
-header{background:#173b68;color:#fff;padding:20px;border-radius:16px;margin-bottom:14px}
-h1{font-size:clamp(22px,4vw,30px);margin:0 0 5px}header p{margin:0;color:#dce9f8}
-.panel{background:white;border:1px solid #dce3ed;border-radius:14px;padding:15px;margin:13px 0;box-shadow:0 3px 12px #152b4b0a}
-h2{font-size:19px;margin:0 0 12px}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
-button,.filebtn{border:0;border-radius:9px;padding:10px 14px;background:#1d5b9e;color:white;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-button.secondary,.filebtn.secondary{background:#e8eef6;color:#173b68}button.danger{background:#a73535}button:disabled{opacity:.45;cursor:not-allowed}
-.hint{font-size:13px;color:#596579;line-height:1.5}.meta{display:flex;gap:12px;flex-wrap:wrap}
-.meta label{font-size:13px;color:#475569}.meta input{display:block;margin-top:4px;padding:9px;border:1px solid #cbd5e1;border-radius:8px}
-#video{width:100%;max-height:390px;background:#101820;border-radius:10px;display:none;margin-top:10px}
-#preview{max-width:100%;max-height:330px;display:none;margin-top:10px;border-radius:8px}
-textarea{width:100%;min-height:100px;border:1px solid #cbd5e1;border-radius:8px;padding:10px;font:13px/1.45 ui-monospace,monospace}
-.status{font-weight:650;margin:8px 0}.pill{display:inline-block;padding:4px 8px;border-radius:99px;background:#edf3fa;color:#24496f;font-size:12px;font-weight:700}
-.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:1020px;font-size:13px}
-th,td{border:1px solid #cbd5e1;padding:6px;text-align:center}thead th{background:#eaf1f9;color:#173b68}
-th.subject,td.subject{text-align:left;min-width:165px;font-weight:650}
-td input{width:58px;max-width:100%;padding:7px 2px;text-align:center;border:1px solid #cbd5e1;border-radius:6px;font-size:14px}
-td input.invalid{border:2px solid #c43b3b;background:#fff1f1}
-td input:focus{outline:2px solid #75a9df;border-color:#1d5b9e}
-.calc{font-weight:700;background:#f7faff}.grade{font-weight:800}
-.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
-.stat{background:#f1f6fc;border-radius:10px;padding:12px}.stat small{color:#52647b;display:block}.stat strong{font-size:22px;color:#173b68}
-.gradeScale{display:flex;gap:7px;flex-wrap:wrap}.gradeScale span{background:#f1f5f9;padding:7px 9px;border-radius:7px;font-size:12px}
-.checks{display:flex;gap:12px;flex-wrap:wrap}.checks label{font-size:13px;display:flex;gap:5px;align-items:center}
-.note{background:#fff8e8;border:1px solid #f0d99e;padding:10px;border-radius:9px;color:#674b13;font-size:13px}
-.good{color:#177245}.warn{color:#a15b00}.bad{color:#b42318}
-footer{font-size:12px;color:#667085;text-align:center;padding:10px}
-@media print{body{background:#fff;padding:0}.noprint,header p,footer{display:none!important}.panel{box-shadow:none;border:0;padding:4px}header{background:#fff;color:#000;padding:5px}header h1{font-size:18px}table{font-size:9px;min-width:0}td input{border:0;padding:1px;width:35px;font-size:10px}.tablewrap{overflow:visible}.summary{grid-template-columns:repeat(4,1fr)}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Evaluation Report Register Scanner (High Madrasah)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono for crisp tabular digits -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom subtle grid alignment overlay for camera viewfinder */
+    .register-guide-grid {
+      background-image: linear-gradient(to right, rgba(255, 255, 255, 0.25) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255, 255, 255, 0.25) 1px, transparent 1px);
+      background-size: 11.11% 11.11%;
+    }
+    /* Hide number input spin buttons for clean register boxes */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    /* Smooth sticky shadows on horizontal table scroll */
+    .sticky-col-shadow {
+      box-shadow: 3px 0 6px -2px rgba(0, 0, 0, 0.08);
+    }
+  </style>
 </head>
-<body>
-<div class="wrap">
-<header><h1>Evaluation Report Register</h1><p>Camera-assisted OCR • flexible subject rows • automatic totals, averages and grades</p></header>
+<body class="bg-slate-100 text-slate-900 min-h-screen pb-24">
 
-<section class="panel noprint">
-<h2>1. Scan a register (optional)</h2>
-<div class="row">
-<button id="startCam">Open camera</button><button id="capture" class="secondary" disabled>Capture & analyse</button>
-<label class="filebtn secondary">Upload photo <input id="photo" type="file" accept="image/*" capture="environment" hidden></label>
-<button id="stopCam" class="secondary" disabled>Close camera</button>
-</div>
-<video id="video" autoplay playsinline></video><canvas id="canvas" hidden></canvas><img id="preview" alt="Register preview">
-<div id="scanStatus" class="status" aria-live="polite">Ready. You can also type marks directly in the table.</div>
-<div class="row"><span class="pill" id="confidence">OCR confidence: —</span><span class="pill" id="imageInfo">Image checks: —</span></div>
-<p class="hint">The scanner uses OCR plus image enhancement and validation checks. It extracts text and flags doubtful numbers; it does not silently guess which handwritten number belongs in which cell. Always verify the marks before printing.</p>
-<label class="hint" for="ocrText">Recognised text (editable):</label>
-<textarea id="ocrText" placeholder="OCR text will appear here after scanning…"></textarea>
-<div class="row" style="margin-top:8px">
-<button id="rerun" class="secondary" disabled>Run OCR again (enhanced)</button>
-<button id="copyText" class="secondary">Copy recognised text</button>
-</div>
-<div id="validation" class="hint" style="margin-top:8px"></div>
-</section>
+  <!-- Top App Bar -->
+  <header class="bg-emerald-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-5xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-700 border border-emerald-500/40 flex items-center justify-center shrink-0 shadow-inner">
+          <i class="fa-solid fa-table-cells text-amber-300 text-base"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate leading-tight">
+            Evaluation Report Register
+          </h1>
+          <p class="text-[11px] text-emerald-200 font-medium truncate">
+            High Madrasah (IX–X) • AI Scanner & Auto-Calculator
+          </p>
+        </div>
+      </div>
 
-<section class="panel">
-<h2>2. Student details</h2>
-<div class="meta">
-<label>Student name<input id="student" placeholder="Student name"></label>
-<label>Class<input id="className" value="IX-C"></label>
-<label>Academic year<input id="year" value="2026"></label>
-</div>
-</section>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-scale-modal" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 active:scale-95 text-xs font-semibold text-emerald-100 border border-emerald-600/50 transition flex items-center gap-1">
+          <i class="fa-solid fa-award text-amber-300"></i>
+          <span class="hidden sm:inline">Grading Scale</span>
+          <span class="sm:hidden">Grades</span>
+        </button>
+        <button id="btn-demo" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 active:scale-95 text-xs font-bold text-slate-950 shadow-sm transition flex items-center gap-1">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Sample</span>
+        </button>
+      </div>
+    </div>
+  </header>
 
-<section class="panel">
-<div class="row" style="justify-content:space-between"><h2 style="margin:0">3. Marks entry</h2>
-<div class="row noprint"><button id="addSubject" class="secondary">+ Add subject</button><button id="clear" class="secondary">Clear marks</button><button id="print">Print report</button><button id="csv" class="secondary">Download CSV</button></div></div>
-<p class="hint">You may remove a subject row or add a missing one. Leave an unknown mark blank: the row will be marked incomplete instead of treating the missing value as zero.</p>
-<div class="tablewrap"><table id="marksTable">
-<thead>
-<tr><th class="subject" rowspan="2">Subject</th><th colspan="3">1st Term (F1)</th><th colspan="3">2nd Term (F2)</th><th colspan="3">3rd Term (F3)</th><th rowspan="2">Grand total</th><th rowspan="2">Average %</th><th rowspan="2">Grade</th><th class="noprint" rowspan="2">Remove</th></tr>
-<tr><th>Summative<br>/40</th><th>Internal<br>/10</th><th>Total<br>/50</th><th>Summative<br>/40</th><th>Internal<br>/10</th><th>Total<br>/50</th><th>Summative<br>/90</th><th>Internal<br>/10</th><th>Total<br>/100</th></tr>
-</thead><tbody id="body"></tbody></table></div>
-<div class="note" style="margin-top:10px">If a whole term column is absent from the source register, do not enter a guessed mark. This version keeps the standard assessment structure; incomplete rows are clearly flagged. Ask your school before treating an unavailable assessment as zero or excluding it.</div>
-</section>
+  <!-- Toast / Status Banner -->
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
 
-<section class="panel">
-<h2>4. Result summary</h2>
-<div class="summary">
-<div class="stat"><small>Grand total (completed subjects)</small><strong id="grandAll">0</strong></div>
-<div class="stat"><small>Sum of averages excluding Arabic</small><strong id="sumAvg">0</strong></div>
-<div class="stat"><small>Mean average excluding Arabic</small><strong id="meanAvg">—</strong></div>
-<div class="stat"><small>Completed subjects</small><strong id="complete">0</strong></div>
-</div>
-<p class="hint">For a complete row, average = grand total ÷ 2. The non-Arabic sum adds the percentage averages of completed subjects except Arabic; the mean divides that sum by the number of completed non-Arabic subjects.</p>
-<div class="gradeScale"><span>A+ : 90–100%</span><span>A : 80–89%</span><span>B+ : 70–79%</span><span>B : 60–69%</span><span>C+ : 45–59%</span><span>C : 25–44%</span><span>D : Below 25%</span></div>
-</section>
-<footer>Standalone GitHub Pages app. OCR requires an internet connection to load its recognition library; marks calculations work offline after the page is loaded.</footer>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<script>
-const standard=["1st Language Bengali","2nd Language English","Mathematics","Physical Science","Life Science","History","Geography","Arabic","Islam Parichay"];
-const fields=[["f1s",40],["f1i",10],["f2s",40],["f2i",10],["f3s",90],["f3i",10]];
-const body=document.getElementById("body");
-function addRow(name="New subject"){
- const tr=document.createElement("tr");tr.dataset.subject=name;
- let h=`<td class="subject"><input class="subjectName" value="${escapeHtml(name)}" aria-label="Subject name" style="width:150px;text-align:left"></td>`;
- fields.forEach(([key,max])=>h+=`<td><input type="number" min="0" max="${max}" step="0.5" inputmode="decimal" data-field="${key}" aria-label="${key}, maximum ${max}"></td>`);
- h+=`<td class="calc" data-out="grand">—</td><td class="calc" data-out="avg">—</td><td class="grade" data-out="grade">—</td><td class="noprint"><button class="danger remove" style="padding:6px 9px">×</button></td>`;
- tr.innerHTML=h;body.appendChild(tr);calculate();
-}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-standard.forEach(addRow);
-function grade(v){if(v>=90)return"A+";if(v>=80)return"A";if(v>=70)return"B+";if(v>=60)return"B";if(v>=45)return"C+";if(v>=25)return"C";return"D";}
-function fmt(v){return Number.isInteger(v)?String(v):v.toFixed(1);}
-function calculate(){
- let grandAll=0,sum=0,complete=0,nonArabicCount=0;
- [...body.rows].forEach(tr=>{
-  let vals={},allFilled=true,valid=true,any=false;
-  tr.querySelectorAll("input[data-field]").forEach(inp=>{
-   const raw=inp.value,max=Number(inp.max);vals[inp.dataset.field]=raw===""?null:Number(raw);
-   inp.classList.toggle("invalid",raw!==""&&(Number(raw)<0||Number(raw)>max));
-   if(raw==="")allFilled=false;else{any=true;if(Number(raw)<0||Number(raw)>max)valid=false;}
-  });
-  const name=tr.querySelector(".subjectName").value.trim();
-  const sums=[["f1s","f1i"],["f2s","f2i"],["f3s","f3i"]].map(pair=>pair.every(k=>vals[k]!==null)?fmt(vals[pair[0]]+vals[pair[1]]):"—");
-  // Show term totals in the three total columns by inserting/updating display cells.
-  let inputs=[...tr.querySelectorAll("input[data-field]")];
-  let cells=[...tr.children];
-  [3,6,9].forEach((cellIndex,j)=>{let el=tr.querySelector(`[data-term="${j}"]`);if(!el){el=document.createElement("td");el.className="calc";el.dataset.term=j;tr.insertBefore(el,cells[cellIndex+1]||null);}el.textContent=sums[j];});
-  // Output cells are addressed by data attributes, independent of inserted total cells.
-  const all=fields.every(([k])=>vals[k]!==null);
-  const grand=fields.reduce((a,[k])=>a+(vals[k]??0),0);
-  const outGrand=tr.querySelector('[data-out="grand"]'),outAvg=tr.querySelector('[data-out="avg"]'),outGrade=tr.querySelector('[data-out="grade"]');
-  if(all&&valid&&any&&name){const avg=grand/2;outGrand.textContent=fmt(grand)+" / 200";outAvg.textContent=fmt(avg)+"%";outGrade.textContent=grade(avg);complete++;grandAll+=grand;if(name.toLowerCase()!=="arabic"){sum+=avg;nonArabicCount++;}}
-  else if(any){outGrand.textContent=fmt(grand)+" (partial)";outAvg.textContent="Incomplete";outGrade.textContent="Check marks";}
-  else{outGrand.textContent="—";outAvg.textContent="—";outGrade.textContent="—";}
- });
- document.getElementById("grandAll").textContent=fmt(grandAll);
- document.getElementById("sumAvg").textContent=fmt(sum);
- document.getElementById("meanAvg").textContent=nonArabicCount?fmt(sum/nonArabicCount)+"%":"—";
- document.getElementById("complete").textContent=complete+" / "+body.rows.length;
-}
-body.addEventListener("input",calculate);
-body.addEventListener("click",e=>{if(e.target.classList.contains("remove")){e.target.closest("tr").remove();calculate();}});
-document.getElementById("addSubject").onclick=()=>addRow("New subject");
-document.getElementById("clear").onclick=()=>{if(confirm("Clear all marks?")){body.querySelectorAll('input[data-field]').forEach(x=>x.value="");calculate();}};
-document.getElementById("print").onclick=()=>window.print();
-document.getElementById("csv").onclick=()=>{
- const rows=[["Subject",...fields.map(([k])=>k),"Grand Total","Average","Grade"]];
- [...body.rows].forEach(tr=>rows.push([tr.querySelector(".subjectName").value,...fields.map(([k])=>tr.querySelector(`[data-field="${k}"]`).value),tr.querySelector('[data-out="grand"]').textContent,tr.querySelector('[data-out="avg"]').textContent,tr.querySelector('[data-out="grade"]').textContent]));
- const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
- const a=document.createElement("a"),u=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.href=u;a.download="evaluation-report.csv";a.click();URL.revokeObjectURL(u);
-};
+  <main class="max-w-5xl mx-auto px-2.5 sm:px-4 pt-3 space-y-3">
 
-let stream=null,lastImage=null;
-const video=document.getElementById("video"),canvas=document.getElementById("canvas"),preview=document.getElementById("preview"),status=document.getElementById("scanStatus"),ocr=document.getElementById("ocrText");
-async function startCamera(){
- try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});video.srcObject=stream;video.style.display="block";document.getElementById("capture").disabled=false;document.getElementById("stopCam").disabled=false;status.textContent="Camera ready. Keep the page flat, well-lit and inside the frame.";}
- catch(e){status.textContent="Camera could not start. Allow camera access or use Upload photo. Camera requires HTTPS on GitHub Pages.";}
-}
-document.getElementById("startCam").onclick=startCamera;
-document.getElementById("stopCam").onclick=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.style.display="none";document.getElementById("capture").disabled=true;document.getElementById("stopCam").disabled=true;};
-document.getElementById("capture").onclick=()=>{if(!video.videoWidth)return;canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext("2d").drawImage(video,0,0);canvas.toBlob(b=>{lastImage=b;showImage(b);runOCR(b);},"image/jpeg",.95);};
-document.getElementById("photo").onchange=e=>{const f=e.target.files[0];if(f){lastImage=f;showImage(f);runOCR(f);}};
-function showImage(file){preview.src=URL.createObjectURL(file);preview.style.display="block";document.getElementById("rerun").disabled=false;document.getElementById("imageInfo").textContent="Image checks: loaded";}
-function enhance(file){
- return new Promise((resolve,reject)=>{
-  const im=new Image(),url=URL.createObjectURL(file);
-  im.onload=()=>{
-   const scale=Math.min(2.2,Math.max(1,1800/Math.max(im.width,im.height)));
-   canvas.width=Math.round(im.width*scale);canvas.height=Math.round(im.height*scale);
-   const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(im,0,0,canvas.width,canvas.height);
-   const d=ctx.getImageData(0,0,canvas.width,canvas.height),p=d.data;
-   for(let i=0;i<p.length;i+=4){let y=.299*p[i]+.587*p[i+1]+.114*p[i+2];y=Math.max(0,Math.min(255,(y-128)*1.45+128));p[i]=p[i+1]=p[i+2]=y;}
-   ctx.putImageData(d,0,0);canvas.toBlob(b=>{URL.revokeObjectURL(url);b?resolve(b):reject(new Error("Enhancement failed"));},"image/png");
-  };im.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Image load failed"));};im.src=url;
- });
-}
-async function runOCR(file){
- if(!window.Tesseract){status.textContent="OCR library did not load. Check internet connection; manual entry still works.";return;}
- status.textContent="Enhancing image and recognising text…";
- document.getElementById("validation").textContent="";
- try{
-  const processed=await enhance(file);
-  const result=await Tesseract.recognize(processed,"eng",{logger:m=>{if(m.status==="recognizing text")status.textContent="Recognising text… "+Math.round((m.progress||0)*100)+"%";}});
-  ocr.value=result.data.text;
-  const conf=Math.round(result.data.confidence||0);
-  document.getElementById("confidence").textContent="OCR confidence: "+conf+"%";
-  document.getElementById("confidence").className="pill "+(conf>=85?"good":conf>=65?"warn":"bad");
-  document.getElementById("imageInfo").textContent="Image checks: enhanced";
-  status.textContent="Scan complete. Review OCR text and verify every number in the marks table.";
-  validateOCR(result.data.text,conf);
- }catch(e){status.textContent="Could not process this image. Try a sharper, brighter, straight-on photo.";}
-}
-function validateOCR(text,conf){
- const lines=text.split(/\n/).map(x=>x.trim()).filter(Boolean);
- const tokens=text.match(/\b\d{1,3}\b/g)||[];
- const suspicious=tokens.filter(t=>Number(t)>100);
- const hints=[];
- if(conf<70)hints.push("Low OCR confidence: retake the photo in brighter light.");
- if(lines.length<4)hints.push("Very little text found: check focus, crop and glare.");
- if(suspicious.length)hints.push("Numbers above 100 detected ("+suspicious.slice(0,8).join(", ")+"): likely OCR noise; inspect them.");
- hints.push(tokens.length+" number-like items detected. Compare each handwritten mark against the original.");
- document.getElementById("validation").innerHTML=hints.map(x=>"• "+escapeHtml(x)).join("<br>");
-}
-document.getElementById("rerun").onclick=()=>lastImage&&runOCR(lastImage);
-document.getElementById("copyText").onclick=async()=>{try{await navigator.clipboard.writeText(ocr.value);status.textContent="Recognised text copied.";}catch(e){ocr.select();status.textContent="Select the text and copy it manually.";}};
-calculate();
-</script>
-</body></html>
+    <!-- Mode Switcher & Quick Controls -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-2.5 sm:p-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- View / Input Mode Tabs -->
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 w-full sm:w-auto">
+          <button id="tab-camera" type="button" class="flex-1 sm:flex-initial px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-700 text-white shadow-sm transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-camera"></i>
+            <span>Camera Scan</span>
+          </button>
+          <button id="tab-manual" type="button" class="flex-1 sm:flex-initial px-3 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-keyboard"></i>
+            <span>Manual / Edit Table</span>
+          </button>
+        </div>
+
+        <!-- Upload Photo & Clear Buttons -->
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <label for="file-upload" class="flex-1 sm:flex-initial cursor-pointer px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-sm">
+            <i class="fa-solid fa-image"></i>
+            <span>Upload Photo</span>
+          </label>
+          <input id="file-upload" type="file" accept="image/*" class="hidden" />
+
+          <button id="btn-clear" type="button" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-700 border border-rose-200 text-xs font-bold transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>Clear</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAMERA VIEWFINDER SECTION -->
+    <section id="camera-panel" class="bg-slate-950 rounded-2xl overflow-hidden shadow-lg border border-slate-800 relative">
+      <!-- Scan Mode Selector Bar -->
+      <div class="bg-slate-900/95 px-3 py-2 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 text-slate-300">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="font-semibold">Align register table inside frame</span>
+        </div>
+        <div class="flex items-center gap-1 bg-slate-800 p-0.5 rounded-lg border border-slate-700">
+          <button id="scan-mode-single" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-600 text-white transition">
+            1 Student Block (Best)
+          </button>
+          <button id="scan-mode-full" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:text-white transition">
+            Full Page (Up to 3)
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Video Container -->
+      <div id="video-wrapper" class="relative w-full aspect-[4/3] sm:aspect-[16/10] bg-black flex items-center justify-center overflow-hidden">
+        <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+
+        <!-- Alignment Reticle Overlay -->
+        <div id="camera-guide" class="absolute inset-0 pointer-events-none flex items-center justify-center p-4 sm:p-8">
+          <div id="guide-box" class="w-full h-full max-w-2xl border-2 border-amber-400/90 rounded-xl relative shadow-[0_0_0_9999px_rgba(0,0,0,0.42)] register-guide-grid transition-all duration-300">
+            <!-- Corner Brackets -->
+            <div class="absolute -top-1 -left-1 w-5 h-5 border-t-4 border-l-4 border-emerald-400 rounded-tl-md"></div>
+            <div class="absolute -top-1 -right-1 w-5 h-5 border-t-4 border-r-4 border-emerald-400 rounded-tr-md"></div>
+            <div class="absolute -bottom-1 -left-1 w-5 h-5 border-b-4 border-l-4 border-emerald-400 rounded-bl-md"></div>
+            <div class="absolute -bottom-1 -right-1 w-5 h-5 border-b-4 border-r-4 border-emerald-400 rounded-br-md"></div>
+
+            <!-- Top Guide Label -->
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-400 text-slate-950 text-[10px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full shadow whitespace-nowrap">
+              <span id="guide-label-text">ALIGN 1 STUDENT GRID (BENGALI → ISLAM PARICHAY)</span>
+            </div>
+
+            <!-- Column Hints -->
+            <div class="absolute bottom-1.5 inset-x-2 flex justify-between text-[9px] sm:text-[10px] font-bold text-white/90 bg-black/60 backdrop-blur-xs px-2 py-0.5 rounded">
+              <span>Subject</span>
+              <span>1st Term (F1)</span>
+              <span>2nd Term (F2)</span>
+              <span>3rd Term (F3)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Camera Fallback / Permission Message -->
+        <div id="camera-fallback" class="hidden absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center text-center p-6">
+          <div class="w-12 h-12 rounded-full bg-slate-800 text-amber-400 flex items-center justify-center mb-3 text-xl">
+            <i class="fa-solid fa-video-slash"></i>
+          </div>
+          <p id="camera-error-msg" class="text-sm font-semibold text-white mb-1">Camera unavailable or permission denied</p>
+          <p class="text-xs text-slate-400 max-w-xs mb-4">You can still upload a photo of the register or type marks directly into the sheet below.</p>
+          <div class="flex gap-2">
+            <button id="btn-retry-camera" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
+              <i class="fa-solid fa-rotate mr-1"></i> Retry Camera
+            </button>
+            <label for="file-upload" class="cursor-pointer px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold">
+              <i class="fa-solid fa-upload mr-1"></i> Choose Photo
+            </label>
+          </div>
+        </div>
+
+        <!-- AI Processing Overlay -->
+        <div id="ai-loading-overlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-xs flex flex-col items-center justify-center text-center p-6 z-20">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center mb-3 relative">
+            <i class="fa-solid fa-wand-magic-sparkles text-amber-300 text-2xl animate-bounce"></i>
+          </div>
+          <p class="text-base font-extrabold text-white tracking-tight">Reading Handwritten Marks...</p>
+          <p class="text-xs text-emerald-200 mt-1 max-w-xs">Gemini Vision AI is extracting 1st, 2nd & 3rd term marks across all 9 subjects.</p>
+        </div>
+      </div>
+
+      <!-- Camera Shutter Controls -->
+      <div class="bg-slate-900 px-4 py-3 flex items-center justify-between gap-3">
+        <button id="btn-toggle-torch" type="button" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 flex items-center gap-1.5 disabled:opacity-40" disabled>
+          <i class="fa-solid fa-bolt text-amber-400"></i>
+          <span>Flash</span>
+        </button>
+
+        <button id="btn-capture" type="button" class="flex-1 max-w-xs py-3 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-95 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-950/50 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-camera text-base"></i>
+          <span>Capture & Calculate</span>
+        </button>
+
+        <button id="btn-switch-cam" type="button" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 flex items-center gap-1.5">
+          <i class="fa-solid fa-camera-rotate"></i>
+          <span class="hidden sm:inline">Flip</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- CAPTURED PHOTO PREVIEW BAR + MULTI-STUDENT SELECTOR -->
+    <section id="captured-preview-bar" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="btn-zoom-photo" type="button" class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 border-emerald-600 shrink-0 group shadow-xs">
+            <img id="captured-thumb" src="" alt="Captured Register" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-bold">
+              <i class="fa-solid fa-magnifying-glass-plus"></i>
+            </div>
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase tracking-wider">
+                <i class="fa-solid fa-check-circle mr-0.5"></i> Scanned
+              </span>
+              <span id="scan-timestamp" class="text-[11px] text-slate-500 font-medium"></span>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-800 mt-1 truncate">
+              Tap any cell below to adjust digits if needed
+            </p>
+            <button id="btn-zoom-photo-text" type="button" class="text-xs font-bold text-emerald-700 hover:underline mt-0.5 inline-flex items-center gap-1">
+              <i class="fa-solid fa-expand"></i> View Full Captured Photo
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-rescan" type="button" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold shrink-0">
+          <i class="fa-solid fa-camera mr-1"></i> Rescan
+        </button>
+      </div>
+
+      <!-- Multi-student tabs if Full Page scan returned multiple students -->
+      <div id="multi-student-tabs" class="hidden mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-2 overflow-x-auto">
+        <span class="text-[11px] font-bold text-slate-500 uppercase shrink-0">Students Found:</span>
+        <div id="student-tab-buttons" class="flex items-center gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- STUDENT METADATA & ROUNDING CONTROLS -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-4">
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+        <div class="sm:col-span-5">
+          <label for="student-name" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+            Student Name & Roll
+          </label>
+          <div class="relative">
+            <i class="fa-solid fa-user-graduate absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input id="student-name" type="text" placeholder="e.g. 1. Ayesha Khatun" class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 text-sm font-bold text-slate-900 outline-none transition" />
+          </div>
+        </div>
+
+        <div class="sm:col-span-3">
+          <label for="student-class" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+            Class & Section
+          </label>
+          <input id="student-class" type="text" value="IX - C" placeholder="e.g. IX - C" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 text-sm font-bold text-slate-900 outline-none transition" />
+        </div>
+
+        <div class="sm:col-span-4">
+          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+            Average Rounding Mode
+          </label>
+          <div class="grid grid-cols-2 rounded-xl bg-slate-100 p-1 border border-slate-200">
+            <button id="round-exact" type="button" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-white text-emerald-800 shadow-xs transition">
+              Exact (68.5)
+            </button>
+            <button id="round-whole" type="button" class="py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+              Whole (69)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN EVALUATION REPORT REGISTER TABLE -->
+    <section class="bg-white rounded-2xl shadow-md border border-slate-300 overflow-hidden">
+      <!-- Register Header Banner -->
+      <div class="bg-slate-800 text-white px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide flex items-center gap-1.5">
+            <i class="fa-solid fa-book-open text-amber-400"></i>
+            <span>Evaluation Report Register Sheet</span>
+          </h2>
+          <p class="text-[11px] text-slate-300">
+            Highlighted columns (<span class="text-amber-300 font-bold">Total 50/100, Grand Total, Average, Letter Grade</span>) auto-update live.
+          </p>
+        </div>
+        <button id="btn-copy-results" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
+          <i class="fa-solid fa-copy"></i>
+          <span>Copy Summary</span>
+        </button>
+      </div>
+
+      <!-- Responsive Horizontal Scroll Register Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-xs sm:text-sm min-w-[880px]">
+          <thead>
+            <!-- Super Header Row -->
+            <tr class="bg-slate-200 text-slate-800 border-b border-slate-400 font-extrabold text-[11px] uppercase tracking-wider">
+              <th rowspan="2" class="sticky left-0 z-20 bg-slate-200 border-r border-slate-400 px-3 py-2 text-left min-w-[165px] sticky-col-shadow">
+                Name of the Subject
+              </th>
+              <th colspan="3" class="border-r border-slate-400 py-1.5 text-center bg-sky-100/80 text-sky-950">
+                1st Term (F1)
+              </th>
+              <th colspan="3" class="border-r border-slate-400 py-1.5 text-center bg-indigo-100/80 text-indigo-950">
+                2nd Term (F2)
+              </th>
+              <th colspan="3" class="border-r border-slate-400 py-1.5 text-center bg-purple-100/80 text-purple-950">
+                3rd Term (F3)
+              </th>
+              <th rowspan="2" class="border-r border-slate-400 px-2 py-1.5 text-center bg-amber-100 text-amber-950 min-w-[76px]">
+                Grand<br/>Total<br/><span class="text-[10px] font-bold text-amber-800">(200)</span>
+              </th>
+              <th rowspan="2" class="border-r border-slate-400 px-2 py-1.5 text-center bg-emerald-100 text-emerald-950 min-w-[76px]">
+                Average<br/><span class="text-[10px] font-bold text-emerald-800">(%)</span>
+              </th>
+              <th rowspan="2" class="px-2 py-1.5 text-center bg-rose-100 text-rose-950 min-w-[68px]">
+                Letter<br/>Grade
+              </th>
+            </tr>
+            <!-- Sub-Header Row -->
+            <tr class="bg-slate-100 text-slate-700 border-b-2 border-slate-400 text-[10px] font-bold text-center leading-tight">
+              <!-- F1 -->
+              <th class="border-r border-slate-300 py-1.5 px-1 w-14 bg-sky-50">Summative<br/><span class="text-slate-500">40</span></th>
+              <th class="border-r border-slate-300 py-1.5 px-1 w-14 bg-sky-50">Internal<br/><span class="text-slate-500">10</span></th>
+              <th class="border-r border-slate-400 py-1.5 px-1 w-14 bg-sky-200/70 text-sky-950 font-extrabold">Total<br/><span>50</span></th>
+              <!-- F2 -->
+              <th class="border-r border-slate-300 py-1.5 px-1 w-14 bg-indigo-50">Summative<br/><span class="text-slate-500">40</span></th>
+              <th class="border-r border-slate-300 py-1.5 px-1 w-14 bg-indigo-50">Internal<br/><span class="text-slate-500">10</span></th>
+              <th class="border-r border-slate-400 py-1.5 px-1 w-14 bg-indigo-200/70 text-indigo-950 font-extrabold">Total<br/><span>50</span></th>
+              <!-- F3 -->
+              <th class="border-r border-slate-300 py-1.5 px-1 w-14 bg-purple-50">Summative<br/><span class="text-slate-500">90</span></th>
+              <th class="border-r border-slate-300 py-1.5 px-1 w-14 bg-purple-50">Internal<br/><span class="text-slate-500">10</span></th>
+              <th class="border-r border-slate-400 py-1.5 px-1 w-16 bg-purple-200/70 text-purple-950 font-extrabold">Total<br/><span>100</span></th>
+            </tr>
+          </thead>
+          <tbody id="register-tbody" class="divide-y divide-slate-300">
+            <!-- Rows rendered dynamically via JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- HIGHLIGHTED SUMMARY FOOTER BOX (EXCLUDING ARABIC) -->
+    <section class="bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 text-white rounded-2xl shadow-lg border-2 border-amber-400/80 p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-emerald-700/80">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center font-black text-base shadow">
+            <i class="fa-solid fa-calculator"></i>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-amber-300 tracking-tight">
+              Register Final Summary (Ready to Copy)
+            </h3>
+            <p class="text-[11px] text-emerald-200">
+              Calculated automatically per High Madrasah rules (Arabic excluded from main average sum)
+            </p>
+          </div>
+        </div>
+        <span id="subjects-filled-badge" class="px-2.5 py-1 rounded-full bg-emerald-800 border border-emerald-600 text-[11px] font-bold text-emerald-100">
+          0 / 9 Subjects Entered
+        </span>
+      </div>
+
+      <!-- Primary Highlighted Metric: Sum of Averages Excluding Arabic -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+        <div class="md:col-span-6 bg-white text-slate-950 rounded-xl p-3.5 sm:p-4 shadow-md border-2 border-amber-400 flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold uppercase tracking-wider mb-1">
+                Key Register Metric • 8 Core Subjects
+              </span>
+              <h4 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
+                Sum of Averages (Excluding Arabic)
+              </h4>
+              <p class="text-[11px] text-slate-500 mt-0.5">
+                Bengali, English, Math, Phy.Sc, Life Sc, History, Geo, Islam Parichay
+              </p>
+            </div>
+            <div class="text-right shrink-0">
+              <div id="sum-avg-excl-arabic" class="font-mono-num text-3xl sm:text-4xl font-black text-emerald-800 tracking-tight">
+                0
+              </div>
+              <div class="text-[11px] font-bold text-slate-500">out of 800</div>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-600">Overall Core Percentage & Grade:</span>
+            <div class="flex items-center gap-2">
+              <span id="overall-core-pct" class="font-mono-num font-extrabold text-slate-900">0.0%</span>
+              <span id="overall-core-grade" class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-extrabold text-xs">-</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Secondary Reference Totals -->
+        <div class="md:col-span-6 grid grid-cols-2 gap-2.5">
+          <!-- Grand Total Excluding Arabic -->
+          <div class="bg-emerald-950/70 border border-emerald-700/80 rounded-xl p-3 flex flex-col justify-between">
+            <span class="text-[11px] font-bold text-emerald-200 uppercase tracking-wider">
+              Grand Total<br/><span class="text-amber-300">(Excl. Arabic)</span>
+            </span>
+            <div class="mt-2">
+              <span id="grand-total-excl-arabic" class="font-mono-num text-2xl sm:text-3xl font-extrabold text-white">0</span>
+              <span class="text-xs text-emerald-300 font-semibold"> / 1600</span>
+            </div>
+          </div>
+
+          <!-- Grand Total All 9 Subjects -->
+          <div class="bg-emerald-950/70 border border-emerald-700/80 rounded-xl p-3 flex flex-col justify-between">
+            <span class="text-[11px] font-bold text-emerald-200 uppercase tracking-wider">
+              Grand Total<br/><span class="text-sky-300">(All 9 Subjects)</span>
+            </span>
+            <div class="mt-2">
+              <span id="grand-total-all" class="font-mono-num text-2xl sm:text-3xl font-extrabold text-white">0</span>
+              <span class="text-xs text-emerald-300 font-semibold"> / 1800</span>
+            </div>
+          </div>
+
+          <!-- Arabic Standalone Reference -->
+          <div class="col-span-2 bg-emerald-950/50 border border-emerald-800 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+            <span class="text-emerald-200 font-semibold">
+              <i class="fa-solid fa-circle-info text-amber-400 mr-1"></i>
+              Arabic (Row 8 — Excluded from Sum of Averages):
+            </span>
+            <span id="arabic-summary-text" class="font-mono-num font-bold text-amber-200">
+              Total: 0 | Avg: 0 | Grade: -
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FULLSCREEN PHOTO ZOOM MODAL -->
+  <div id="photo-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-xs flex flex-col">
+    <div class="flex items-center justify-between px-4 py-3 bg-slate-900 text-white border-b border-slate-800">
+      <span class="text-sm font-bold"><i class="fa-solid fa-image text-amber-400 mr-1.5"></i>Captured Register Sheet</span>
+      <button id="btn-close-photo-modal" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">
+        <i class="fa-solid fa-xmark mr-1"></i> Close
+      </button>
+    </div>
+    <div class="flex-1 overflow-auto flex items-center justify-center p-3">
+      <img id="modal-full-image" src="" alt="Full Register Scan" class="max-w-full max-h-full object-contain rounded-lg shadow-2xl" />
+    </div>
+  </div>
+
+  <!-- GRADING SCALE REFERENCE MODAL -->
+  <div id="scale-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="bg-emerald-900 text-white px-4 py-3 flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">Grading Scale for Summative Assessment</h3>
+        <button id="btn-close-scale-modal" type="button" class="text-emerald-200 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="p-4">
+        <table class="w-full text-xs border-collapse border border-slate-300">
+          <thead>
+            <tr class="bg-slate-100 font-extrabold text-slate-800">
+              <th class="border border-slate-300 px-3 py-2 text-left">Percentage Range</th>
+              <th class="border border-slate-300 px-3 py-2 text-center">Letter Grade</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 font-semibold">
+            <tr><td class="border border-slate-300 px-3 py-1.5">90 – 100%</td><td class="border border-slate-300 px-3 py-1.5 text-center font-extrabold text-emerald-700">A+</td></tr>
+            <tr><td class="border border-slate-300 px-3 py-1.5">80 – 89%</td><td class="border border-slate-300 px-3 py-1.5 text-center font-extrabold text-emerald-600">A</td></tr>
+            <tr><td class="border border-slate-300 px-3 py-1.5">70 – 79%</td><td class="border border-slate-300 px-3 py-1.5 text-center font-extrabold text-sky-700">B+</td></tr>
+            <tr><td class="border border-slate-300 px-3 py-1.5">60 – 69%</td><td class="border border-slate-300 px-3 py-1.5 text-center font-extrabold text-sky-600">B</td></tr>
+            <tr><td class="border border-slate-300 px-3 py-1.5">45 – 59%</td><td class="border border-slate-300 px-3 py-1.5 text-center font-extrabold text-amber-700">C+</td></tr>
+            <tr><td class="border border-slate-300 px-3 py-1.5">25 – 44%</td><td class="border border-slate-300 px-3 py-1.5 text-center font-extrabold text-orange-700">C</td></tr>
+            <tr><td class="border border-slate-300 px-3 py-1.5">Below 25%</td><td class="border border-slate-300 px-3 py-1.5 text-center font-extrabold text-rose-700">D</td></tr>
+          </tbody>
+        </table>
+        <p class="text-[11px] text-slate-500 mt-3 leading-relaxed">
+          * Matches the official High Madrasah Evaluation Report Register scale. Average is calculated as <strong>Grand Total ÷ 2</strong> (out of 200 marks across F1, F2 & F3).
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Offscreen Canvas for Capturing Video Frames -->
+  <canvas id="capture-canvas" class="hidden"></canvas>
+
+  <script>
+    /**
+     * Evaluation Report Register Scanner & Calculator
+     * High Madrasah Class IX-X (WBBME Format)
+     */
+
+    // 1. Official 9 Subjects in exact register order
+    const SUBJECTS = [
+      { id: 'bengali',   label: '1st Language BENGALI',   short: 'Bengali',        isArabic: false },
+      { id: 'english',   label: '2nd Language ENGLISH',   short: 'English',        isArabic: false },
+      { id: 'math',      label: 'MATHEMATICS',            short: 'Mathematics',    isArabic: false },
+      { id: 'phy_sc',    label: 'PHY.SCIENCE',            short: 'Phy. Science',   isArabic: false },
+      { id: 'life_sc',   label: 'LIFE SCIENCE',           short: 'Life Science',   isArabic: false },
+      { id: 'history',   label: 'HISTORY',                short: 'History',        isArabic: false },
+      { id: 'geography', label: 'GEOGRAPHY',              short: 'Geography',      isArabic: false },
+      { id: 'arabic',    label: 'ARABIC',                 short: 'Arabic',         isArabic: true  },
+      { id: 'islam',     label: 'ISLAM PARICHAY',         short: 'Islam Parichay', isArabic: false }
+    ];
+
+    // Column max limits for validation & highlighting
+    const MAX_LIMITS = {
+      f1_sum: 40,
+      f1_form: 10,
+      f2_sum: 40,
+      f2_form: 10,
+      f3_sum: 90,
+      f3_form: 10
+    };
+
+    // Application State
+    const state = {
+      studentName: '',
+      studentClass: 'IX - C',
+      roundingMode: 'exact', // 'exact' (1 decimal if .5) or 'whole' (Math.round)
+      scanMode: 'single',    // 'single' or 'full'
+      scannedStudents: [],   // Array of student objects when multi-student scan occurs
+      activeStudentIdx: 0,
+      marks: createEmptyMarks(),
+      cameraStream: null,
+      facingMode: 'environment',
+      torchOn: false,
+      capturedDataUrl: null
+    };
+
+    function createEmptyMarks() {
+      const obj = {};
+      SUBJECTS.forEach(s => {
+        obj[s.id] = {
+          f1_sum: null,
+          f1_form: null,
+          f2_sum: null,
+          f2_form: null,
+          f3_sum: null,
+          f3_form: null
+        };
+      });
+      return obj;
+    }
+
+    // Sample Data pre-loaded from Ayesha Khatun's visible entries in the register
+    // (with realistic F3 summative marks filled so the teacher can immediately see full calculations)
+    function createSampleMarks() {
+      return {
+        bengali:   { f1_sum: 26, f1_form: 10, f2_sum: 28, f2_form: 10, f3_sum: 64, f3_form: 10 },
+        english:   { f1_sum: 22, f1_form: 10, f2_sum: 13, f2_form: 10, f3_sum: 55, f3_form: 10 },
+        math:      { f1_sum: 28, f1_form: 10, f2_sum: 25, f2_form: 10, f3_sum: 62, f3_form: 10 },
+        phy_sc:    { f1_sum: 29, f1_form: 10, f2_sum: 24, f2_form: 10, f3_sum: 58, f3_form: 10 },
+        life_sc:   { f1_sum: 27, f1_form: 10, f2_sum: 26, f2_form: 10, f3_sum: 65, f3_form: 10 },
+        history:   { f1_sum: 24, f1_form: 10, f2_sum: 23, f2_form: 10, f3_sum: 60, f3_form: 10 },
+        geography: { f1_sum: 25, f1_form: 10, f2_sum: 24, f2_form: 10, f3_sum: 61, f3_form: 10 },
+        arabic:    { f1_sum: 20, f1_form: 10, f2_sum: 11, f2_form: 10, f3_sum: 52, f3_form: 10 },
+        islam:     { f1_sum: 23, f1_form: 10, f2_sum: 6,  f2_form: 10, f3_sum: 57, f3_form: 10 }
+      };
+    }
+
+    // Grading Scale per High Madrasah Evaluation Report Register
+    function getLetterGrade(avgPercent, hasAnyEntry) {
+      if (!hasAnyEntry) return '-';
+      const pct = Math.round(avgPercent); // Standard threshold matching 90-100, 80-89, 70-79, 60-69, 45-59, 25-44, <25
+      if (pct >= 90) return 'A+';
+      if (pct >= 80) return 'A';
+      if (pct >= 70) return 'B+';
+      if (pct >= 60) return 'B';
+      if (pct >= 45) return 'C+';
+      if (pct >= 25) return 'C';
+      return 'D';
+    }
+
+    function getGradeBadgeClasses(grade) {
+      switch (grade) {
+        case 'A+': return 'bg-emerald-600 text-white';
+        case 'A':  return 'bg-emerald-100 text-emerald-900 border border-emerald-300';
+        case 'B+': return 'bg-sky-100 text-sky-900 border border-sky-300';
+        case 'B':  return 'bg-indigo-100 text-indigo-900 border border-indigo-300';
+        case 'C+': return 'bg-amber-100 text-amber-900 border border-amber-300';
+        case 'C':  return 'bg-orange-100 text-orange-900 border border-orange-300';
+        case 'D':  return 'bg-rose-100 text-rose-900 border border-rose-300';
+        default:   return 'bg-slate-100 text-slate-400';
+      }
+    }
+
+    function formatAvg(rawAvg) {
+      if (state.roundingMode === 'whole') {
+        return Math.round(rawAvg);
+      }
+      // Exact mode: show integer if .0, otherwise 1 decimal place (e.g. 68.5)
+      return Number.isInteger(rawAvg) ? rawAvg : Number(rawAvg.toFixed(1));
+    }
+
+    // DOM Elements
+    const tbody = document.getElementById('register-tbody');
+    const studentNameInput = document.getElementById('student-name');
+    const studentClassInput = document.getElementById('student-class');
+    const videoEl = document.getElementById('camera-video');
+    const canvasEl = document.getElementById('capture-canvas');
+    const aiLoadingOverlay = document.getElementById('ai-loading-overlay');
+
+    // Toast notification helper (replaces alert())
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-900 text-white border-emerald-500',
+        error:   'bg-rose-900 text-white border-rose-500',
+        info:    'bg-slate-900 text-white border-slate-600'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        error:   'fa-triangle-exclamation text-rose-400',
+        info:    'fa-circle-info text-amber-400'
+      };
+      toast.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl border shadow-xl text-xs font-bold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // Build initial table rows once so inputs keep focus smoothly while typing
+    function initTable() {
+      tbody.innerHTML = '';
+      SUBJECTS.forEach((subj, idx) => {
+        const tr = document.createElement('tr');
+        tr.id = `row-${subj.id}`;
+        tr.className = subj.isArabic
+          ? 'bg-amber-50/60 hover:bg-amber-50 transition-colors'
+          : (idx % 2 === 0 ? 'bg-white hover:bg-slate-50 transition-colors' : 'bg-slate-50/60 hover:bg-slate-100/70 transition-colors');
+
+        tr.innerHTML = `
+          <!-- Sticky Subject Name -->
+          <td class="sticky left-0 z-10 border-r border-slate-400 px-2.5 py-1.5 font-bold text-slate-900 sticky-col-shadow ${subj.isArabic ? 'bg-amber-100/95' : 'bg-white'}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs leading-tight">${subj.label}</span>
+              ${subj.isArabic ? '<span class="px-1.5 py-0.5 rounded bg-amber-300/80 text-amber-950 text-[9px] font-extrabold uppercase shrink-0" title="Excluded from Sum of Averages">Excl.</span>' : ''}
+            </div>
+          </td>
+
+          <!-- 1st Term (F1) -->
+          <td class="border-r border-slate-300 p-1 bg-sky-50/30">
+            ${createInputCell(subj.id, 'f1_sum', 40)}
+          </td>
+          <td class="border-r border-slate-300 p-1 bg-sky-50/30">
+            ${createInputCell(subj.id, 'f1_form', 10)}
+          </td>
+          <td id="cell-${subj.id}-f1_tot" class="border-r border-slate-400 px-1.5 py-1.5 text-center font-mono-num font-extrabold text-sky-950 bg-sky-100/70">
+            -
+          </td>
+
+          <!-- 2nd Term (F2) -->
+          <td class="border-r border-slate-300 p-1 bg-indigo-50/30">
+            ${createInputCell(subj.id, 'f2_sum', 40)}
+          </td>
+          <td class="border-r border-slate-300 p-1 bg-indigo-50/30">
+            ${createInputCell(subj.id, 'f2_form', 10)}
+          </td>
+          <td id="cell-${subj.id}-f2_tot" class="border-r border-slate-400 px-1.5 py-1.5 text-center font-mono-num font-extrabold text-indigo-950 bg-indigo-100/70">
+            -
+          </td>
+
+          <!-- 3rd Term (F3) -->
+          <td class="border-r border-slate-300 p-1 bg-purple-50/30">
+            ${createInputCell(subj.id, 'f3_sum', 90)}
+          </td>
+          <td class="border-r border-slate-300 p-1 bg-purple-50/30">
+            ${createInputCell(subj.id, 'f3_form', 10)}
+          </td>
+          <td id="cell-${subj.id}-f3_tot" class="border-r border-slate-400 px-1.5 py-1.5 text-center font-mono-num font-extrabold text-purple-950 bg-purple-100/70">
+            -
+          </td>
+
+          <!-- Grand Total (200) -->
+          <td id="cell-${subj.id}-grand" class="border-r border-slate-400 px-2 py-1.5 text-center font-mono-num text-sm sm:text-base font-black text-amber-950 bg-amber-100/80">
+            -
+          </td>
+
+          <!-- Average (%) -->
+          <td id="cell-${subj.id}-avg" class="border-r border-slate-400 px-2 py-1.5 text-center font-mono-num text-sm sm:text-base font-black text-emerald-950 bg-emerald-100/80">
+            -
+          </td>
+
+          <!-- Letter Grade -->
+          <td class="px-2 py-1.5 text-center bg-rose-50/60">
+            <span id="cell-${subj.id}-grade" class="inline-block min-w-[34px] px-2 py-0.5 rounded-md font-extrabold text-xs bg-slate-100 text-slate-400">
+              -
+            </span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Attach delegated input listeners
+      tbody.addEventListener('input', (e) => {
+        const input = e.target;
+        if (!input.dataset || !input.dataset.subj) return;
+
+        const subjId = input.dataset.subj;
+        const field = input.dataset.field;
+        const maxVal = Number(input.dataset.max);
+
+        if (input.value === '') {
+          state.marks[subjId][field] = null;
+          input.classList.remove('border-rose-500', 'bg-rose-50', 'text-rose-700');
+        } else {
+          let num = parseFloat(input.value);
+          if (isNaN(num) || num < 0) num = 0;
+          state.marks[subjId][field] = num;
+
+          // Warn visually if mark exceeds column max (e.g. >40 or >10)
+          if (num > maxVal) {
+            input.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-700');
+          } else {
+            input.classList.remove('border-rose-500', 'bg-rose-50', 'text-rose-700');
+          }
+        }
+
+        recalculateAll();
+      });
+    }
+
+    function createInputCell(subjId, field, max) {
+      return `
+        <input
+          type="number"
+          inputmode="decimal"
+          min="0"
+          max="${max}"
+          step="any"
+          placeholder="·"
+          data-subj="${subjId}"
+          data-field="${field}"
+          data-max="${max}"
+          id="inp-${subjId}-${field}"
+          class="w-full min-w-[44px] py-1.5 px-1 text-center font-mono-num text-xs sm:text-sm font-bold text-slate-900 bg-white/90 border border-slate-300 rounded-md focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/25 outline-none transition placeholder:text-slate-300"
+        />
+      `;
+    }
+
+    // Sync state.marks values into the input fields
+    function syncInputsFromState() {
+      studentNameInput.value = state.studentName || '';
+      studentClassInput.value = state.studentClass || 'IX - C';
+
+      SUBJECTS.forEach(subj => {
+        const m = state.marks[subj.id];
+        Object.keys(MAX_LIMITS).forEach(field => {
+          const inp = document.getElementById(`inp-${subj.id}-${field}`);
+          if (inp) {
+            const val = m[field];
+            inp.value = (val !== null && val !== undefined) ? val : '';
+            if (val !== null && val > MAX_LIMITS[field]) {
+              inp.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-700');
+            } else {
+              inp.classList.remove('border-rose-500', 'bg-rose-50', 'text-rose-700');
+            }
+          }
+        });
+      });
+
+      recalculateAll();
+    }
+
+    // Core Register Calculation Engine
+    function recalculateAll() {
+      let sumAvgExclArabic = 0;
+      let grandTotalExclArabic = 0;
+      let grandTotalAll = 0;
+      let subjectsWithEntries = 0;
+
+      SUBJECTS.forEach(subj => {
+        const m = state.marks[subj.id];
+
+        const hasF1 = m.f1_sum !== null || m.f1_form !== null;
+        const hasF2 = m.f2_sum !== null || m.f2_form !== null;
+        const hasF3 = m.f3_sum !== null || m.f3_form !== null;
+        const hasAny = hasF1 || hasF2 || hasF3;
+
+        if (hasAny) subjectsWithEntries++;
+
+        const f1Tot = (m.f1_sum || 0) + (m.f1_form || 0);
+        const f2Tot = (m.f2_sum || 0) + (m.f2_form || 0);
+        const f3Tot = (m.f3_sum || 0) + (m.f3_form || 0);
+
+        const grandTot = f1Tot + f2Tot + f3Tot;
+        const rawAvg = grandTot / 2; // Out of 200 total across F1(50)+F2(50)+F3(100)
+        const displayAvg = formatAvg(rawAvg);
+        const grade = getLetterGrade(displayAvg, hasAny);
+
+        // Update Row Cells
+        document.getElementById(`cell-${subj.id}-f1_tot`).textContent = hasF1 ? f1Tot : '-';
+        document.getElementById(`cell-${subj.id}-f2_tot`).textContent = hasF2 ? f2Tot : '-';
+        document.getElementById(`cell-${subj.id}-f3_tot`).textContent = hasF3 ? f3Tot : '-';
+        document.getElementById(`cell-${subj.id}-grand`).textContent  = hasAny ? grandTot : '-';
+        document.getElementById(`cell-${subj.id}-avg`).textContent    = hasAny ? displayAvg : '-';
+
+        const gradeEl = document.getElementById(`cell-${subj.id}-grade`);
+        gradeEl.textContent = grade;
+        gradeEl.className = `inline-block min-w-[34px] px-2 py-0.5 rounded-md font-extrabold text-xs ${getGradeBadgeClasses(grade)}`;
+
+        // Accumulate Summaries
+        if (hasAny) {
+          grandTotalAll += grandTot;
+          if (subj.isArabic) {
+            document.getElementById('arabic-summary-text').textContent =
+              `Total: ${grandTot} | Avg: ${displayAvg} | Grade: ${grade}`;
+          } else {
+            grandTotalExclArabic += grandTot;
+            sumAvgExclArabic += Number(displayAvg);
+          }
+        } else if (subj.isArabic) {
+          document.getElementById('arabic-summary-text').textContent = 'Total: 0 | Avg: 0 | Grade: -';
+        }
+      });
+
+      // Format Sum of Averages (handle floating point precision cleanly)
+      const cleanSumAvg = Number.isInteger(sumAvgExclArabic)
+        ? sumAvgExclArabic
+        : Number(sumAvgExclArabic.toFixed(1));
+
+      const corePct = (grandTotalExclArabic / 1600) * 100;
+      const coreGrade = getLetterGrade(corePct, grandTotalExclArabic > 0);
+
+      document.getElementById('sum-avg-excl-arabic').textContent = cleanSumAvg;
+      document.getElementById('grand-total-excl-arabic').textContent = grandTotalExclArabic;
+      document.getElementById('grand-total-all').textContent = grandTotalAll;
+      document.getElementById('overall-core-pct').textContent = `${corePct.toFixed(1)}%`;
+
+      const coreGradeEl = document.getElementById('overall-core-grade');
+      coreGradeEl.textContent = coreGrade;
+      coreGradeEl.className = `px-2 py-0.5 rounded font-extrabold text-xs ${getGradeBadgeClasses(coreGrade)}`;
+
+      document.getElementById('subjects-filled-badge').textContent = `${subjectsWithEntries} / 9 Subjects Entered`;
+    }
+
+    // =========================================================================
+    // CAMERA MANAGEMENT (Rear Camera + Torch + Flip + Capture)
+    // =========================================================================
+    async function startCamera() {
+      stopCamera();
+      const fallbackEl = document.getElementById('camera-fallback');
+      fallbackEl.classList.add('hidden');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        fallbackEl.classList.remove('hidden');
+        document.getElementById('camera-error-msg').textContent = 'Camera API not supported in this browser';
+        return;
+      }
+
+      try {
+        const constraints = {
+          audio: false,
+          video: {
+            facingMode: { ideal: state.facingMode },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
+          }
+        };
+        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        state.cameraStream = stream;
+        videoEl.srcObject = stream;
+
+        // Check if torch / flash is supported on this camera track
+        const track = stream.getVideoTracks()[0];
+        const capabilities = track.getCapabilities ? track.getCapabilities() : {};
+        const torchBtn = document.getElementById('btn-toggle-torch');
+        if (capabilities.torch) {
+          torchBtn.disabled = false;
+        } else {
+          torchBtn.disabled = true;
+        }
+      } catch (err) {
+        fallbackEl.classList.remove('hidden');
+        document.getElementById('camera-error-msg').textContent =
+          'Could not access camera. Please allow camera permission or upload a photo.';
+      }
+    }
+
+    function stopCamera() {
+      if (state.cameraStream) {
+        state.cameraStream.getTracks().forEach(t => t.stop());
+        state.cameraStream = null;
+      }
+      state.torchOn = false;
+    }
+
+    // Capture current frame from live video
+    function captureVideoFrame() {
+      if (!videoEl.videoWidth || !videoEl.videoHeight) {
+        showToast('Camera stream not ready yet. Try uploading a photo instead.', 'error');
+        return;
+      }
+
+      // Downscale gracefully if huge to keep upload fast while preserving handwriting legibility
+      const maxDim = 1600;
+      let w = videoEl.videoWidth;
+      let h = videoEl.videoHeight;
+      if (w > maxDim || h > maxDim) {
+        const ratio = Math.min(maxDim / w, maxDim / h);
+        w = Math.round(w * ratio);
+        h = Math.round(h * ratio);
+      }
+
+      canvasEl.width = w;
+      canvasEl.height = h;
+      const ctx = canvasEl.getContext('2d');
+      ctx.drawImage(videoEl, 0, 0, w, h);
+
+      const dataUrl = canvasEl.toDataURL('image/jpeg', 0.88);
+      processRegisterImage(dataUrl);
+    }
+
+    // Handle uploaded image file
+    function handleFileUpload(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1600;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          canvasEl.width = w;
+          canvasEl.height = h;
+          const ctx = canvasEl.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressedUrl = canvasEl.toDataURL('image/jpeg', 0.88);
+          processRegisterImage(compressedUrl);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // =========================================================================
+    // GEMINI VISION AI HANDWRITING EXTRACTION
+    // =========================================================================
+    async function processRegisterImage(dataUrl) {
+      state.capturedDataUrl = dataUrl;
+      const base64Data = dataUrl.split(',')[1];
+
+      // Show thumbnail preview bar
+      document.getElementById('captured-thumb').src = dataUrl;
+      document.getElementById('modal-full-image').src = dataUrl;
+      document.getElementById('scan-timestamp').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('captured-preview-bar').classList.remove('hidden');
+
+      // Show loading spinner
+      aiLoadingOverlay.classList.remove('hidden');
+
+      const promptText = state.scanMode === 'single'
+        ? `Analyze this photo of a High Madrasah "EVALUATION REPORT REGISTER" table for a SINGLE student block (the primary/most centered student block of 9 subjects).
+Extract the student's handwritten name (usually written vertically on the left margin, e.g., "1. Ayesha Khatun"), the class if visible, and the handwritten marks in each of the 9 subject rows in exact order:
+1. 1st Language BENGALI
+2. 2nd Language ENGLISH
+3. MATHEMATICS
+4. PHY.SCIENCE
+5. LIFE SCIENCE
+6. HISTORY
+7. GEOGRAPHY
+8. ARABIC
+9. ISLAM PARICHAY
+
+For each subject row, read ONLY the 6 input mark columns (ignore Total 50, Total 100, Grand Total, Average, Letter Grade):
+- f1_sum: 1st Term (F1) Summative (max 40)
+- f1_form: 1st Term (F1) Internal Formative (max 10)
+- f2_sum: 2nd Term (F2) Summative (max 40)
+- f2_form: 2nd Term (F2) Internal Formative (max 10)
+- f3_sum: 3rd Term (F3) Summative (max 90)
+- f3_form: 3rd Term (F3) Internal Formative (max 10)
+
+CRITICAL: If a cell is blank/empty, return null (do NOT guess or invent numbers). If a cell has a handwritten 0, return 0.`
+        : `Analyze this photo of a High Madrasah "EVALUATION REPORT REGISTER" page which may contain up to 3 student blocks stacked vertically.
+Extract EVERY visible student block (1 to 3 students). For each student, extract their handwritten name on the left margin and all 9 subject rows (BENGALI, ENGLISH, MATHEMATICS, PHY.SCIENCE, LIFE SCIENCE, HISTORY, GEOGRAPHY, ARABIC, ISLAM PARICHAY) with the 6 input mark columns:
+- f1_sum (max 40), f1_form (max 10)
+- f2_sum (max 40), f2_form (max 10)
+- f3_sum (max 90), f3_form (max 10)
+CRITICAL: If a cell is blank/empty, return null. Only return numbers that are actually written in the cells.`;
+
+      const subjectRowSchema = {
+        type: "OBJECT",
+        properties: {
+          subject: { type: "STRING" },
+          f1_sum:  { type: "NUMBER", nullable: true },
+          f1_form: { type: "NUMBER", nullable: true },
+          f2_sum:  { type: "NUMBER", nullable: true },
+          f2_form: { type: "NUMBER", nullable: true },
+          f3_sum:  { type: "NUMBER", nullable: true },
+          f3_form: { type: "NUMBER", nullable: true }
+        },
+        required: ["subject", "f1_sum", "f1_form", "f2_sum", "f2_form", "f3_sum", "f3_form"]
+      };
+
+      const responseSchema = {
+        type: "OBJECT",
+        properties: {
+          className: { type: "STRING", nullable: true },
+          students: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                studentName: { type: "STRING", nullable: true },
+                subjects: {
+                  type: "ARRAY",
+                  items: subjectRowSchema
+                }
+              },
+              required: ["studentName", "subjects"]
+            }
+          }
+        },
+        required: ["students"]
+      };
+
+      const payload = {
+        contents: [
+          {
+            role: "user",
+            parts: [
+              { text: promptText },
+              {
+                inlineData: {
+                  mimeType: "image/jpeg",
+                  data: base64Data
+                }
+              }
+            ]
+          }
+        ],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: responseSchema,
+          temperature: 0.1
+        }
+      };
+
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+      try {
+        const result = await fetchWithBackoff(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) {
+          throw new Error('No structured response returned from Vision AI.');
+        }
+
+        const parsed = JSON.parse(rawText);
+        if (!parsed.students || parsed.students.length === 0) {
+          throw new Error('No register grid detected in the photo.');
+        }
+
+        // Map extracted student blocks into app state
+        state.scannedStudents = parsed.students.map((st, idx) => ({
+          studentName: st.studentName || `Student ${idx + 1}`,
+          className: parsed.className || state.studentClass,
+          marks: mapAiSubjectsToMarks(st.subjects || [])
+        }));
+
+        renderStudentTabs();
+        loadScannedStudent(0);
+        switchToTab('manual'); // Scroll smoothly to the calculated table
+        showToast(`Extracted marks for ${state.scannedStudents.length} student(s)!`, 'success');
+      } catch (err) {
+        showToast('Could not read marks clearly. Try closer lighting or edit manually.', 'error');
+      } finally {
+        aiLoadingOverlay.classList.add('hidden');
+      }
+    }
+
+    // Exponential backoff wrapper for API reliability
+    async function fetchWithBackoff(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        const response = await fetch(url, options);
+        if (response.ok) {
+          return await response.json();
+        }
+        if (attempt === maxRetries || (response.status !== 429 && response.status < 500)) {
+          throw new Error(`API HTTP ${response.status}`);
+        }
+        await new Promise(res => setTimeout(res, delay));
+        delay *= 2;
+      }
+    }
+
+    // Normalize AI subject names/order into the strict 9-subject dictionary
+    function mapAiSubjectsToMarks(aiSubjects) {
+      const marks = createEmptyMarks();
+      const keywords = [
+        { id: 'bengali',   keys: ['bengali', '1st'] },
+        { id: 'english',   keys: ['english', '2nd'] },
+        { id: 'math',      keys: ['math'] },
+        { id: 'phy_sc',    keys: ['phy'] },
+        { id: 'life_sc',   keys: ['life'] },
+        { id: 'history',   keys: ['hist'] },
+        { id: 'geography', keys: ['geo'] },
+        { id: 'arabic',    keys: ['arab'] },
+        { id: 'islam',     keys: ['islam', 'parichay'] }
+      ];
+
+      aiSubjects.forEach((item, index) => {
+        let targetId = null;
+        const nameLower = (item.subject || '').toLowerCase();
+        for (const kw of keywords) {
+          if (kw.keys.some(k => nameLower.includes(k))) {
+            targetId = kw.id;
+            break;
+          }
+        }
+        // Fallback to positional index if 9 rows returned in order
+        if (!targetId && index < SUBJECTS.length) {
+          targetId = SUBJECTS[index].id;
+        }
+        if (targetId) {
+          marks[targetId] = {
+            f1_sum:  sanitizeNumber(item.f1_sum),
+            f1_form: sanitizeNumber(item.f1_form),
+            f2_sum:  sanitizeNumber(item.f2_sum),
+            f2_form: sanitizeNumber(item.f2_form),
+            f3_sum:  sanitizeNumber(item.f3_sum),
+            f3_form: sanitizeNumber(item.f3_form)
+          };
+        }
+      });
+
+      return marks;
+    }
+
+    function sanitizeNumber(val) {
+      if (val === null || val === undefined || val === '') return null;
+      const n = Number(val);
+      return isNaN(n) ? null : n;
+    }
+
+    function renderStudentTabs() {
+      const container = document.getElementById('multi-student-tabs');
+      const btnGroup = document.getElementById('student-tab-buttons');
+      if (state.scannedStudents.length <= 1) {
+        container.classList.add('hidden');
+        return;
+      }
+      container.classList.remove('hidden');
+      btnGroup.innerHTML = '';
+      state.scannedStudents.forEach((st, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = st.studentName || `Student ${idx + 1}`;
+        btn.className = idx === state.activeStudentIdx
+          ? 'px-3 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold shrink-0'
+          : 'px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0';
+        btn.onclick = () => {
+          // Save current edits back before switching
+          state.scannedStudents[state.activeStudentIdx].marks = JSON.parse(JSON.stringify(state.marks));
+          state.scannedStudents[state.activeStudentIdx].studentName = state.studentName;
+          loadScannedStudent(idx);
+          renderStudentTabs();
+        };
+        btnGroup.appendChild(btn);
+      });
+    }
+
+    function loadScannedStudent(idx) {
+      const st = state.scannedStudents[idx];
+      if (!st) return;
+      state.activeStudentIdx = idx;
+      state.studentName = st.studentName || '';
+      if (st.className) state.studentClass = st.className;
+      state.marks = JSON.parse(JSON.stringify(st.marks));
+      syncInputsFromState();
+    }
+
+    // =========================================================================
+    // UI EVENT BINDINGS
+    // =========================================================================
+    function switchToTab(tab) {
+      const camPanel = document.getElementById('camera-panel');
+      const tabCam = document.getElementById('tab-camera');
+      const tabMan = document.getElementById('tab-manual');
+
+      if (tab === 'camera') {
+        camPanel.classList.remove('hidden');
+        tabCam.className = 'flex-1 sm:flex-initial px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-700 text-white shadow-sm transition flex items-center justify-center gap-1.5';
+        tabMan.className = 'flex-1 sm:flex-initial px-3 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
+        if (!state.cameraStream) startCamera();
+      } else {
+        camPanel.classList.add('hidden');
+        tabMan.className = 'flex-1 sm:flex-initial px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-700 text-white shadow-sm transition flex items-center justify-center gap-1.5';
+        tabCam.className = 'flex-1 sm:flex-initial px-3 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
+      }
+    }
+
+    document.getElementById('tab-camera').addEventListener('click', () => switchToTab('camera'));
+    document.getElementById('tab-manual').addEventListener('click', () => switchToTab('manual'));
+    document.getElementById('btn-rescan').addEventListener('click', () => switchToTab('camera'));
+
+    // Scan Mode Toggle (1 Student Block vs Full Page)
+    document.getElementById('scan-mode-single').addEventListener('click', (e) => {
+      state.scanMode = 'single';
+      e.target.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-600 text-white transition';
+      document.getElementById('scan-mode-full').className = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:text-white transition';
+      document.getElementById('guide-label-text').textContent = 'ALIGN 1 STUDENT GRID (BENGALI → ISLAM PARICHAY)';
+    });
+
+    document.getElementById('scan-mode-full').addEventListener('click', (e) => {
+      state.scanMode = 'full';
+      e.target.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-600 text-white transition';
+      document.getElementById('scan-mode-single').className = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:text-white transition';
+      document.getElementById('guide-label-text').textContent = 'ALIGN FULL REGISTER PAGE (ALL 3 STUDENTS)';
+    });
+
+    // Camera Actions
+    document.getElementById('btn-capture').addEventListener('click', captureVideoFrame);
+    document.getElementById('btn-retry-camera').addEventListener('click', startCamera);
+    document.getElementById('btn-switch-cam').addEventListener('click', () => {
+      state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
+      startCamera();
+    });
+
+    document.getElementById('btn-toggle-torch').addEventListener('click', async () => {
+      if (!state.cameraStream) return;
+      const track = state.cameraStream.getVideoTracks()[0];
+      try {
+        state.torchOn = !state.torchOn;
+        await track.applyConstraints({ advanced: [{ torch: state.torchOn }] });
+        document.getElementById('btn-toggle-torch').classList.toggle('bg-amber-400', state.torchOn);
+        document.getElementById('btn-toggle-torch').classList.toggle('text-slate-950', state.torchOn);
+      } catch (err) {
+        showToast('Flashlight not supported on this lens.', 'info');
+      }
+    });
+
+    // File Upload
+    document.getElementById('file-upload').addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        switchToTab('camera'); // Show loading overlay inside viewfinder
+        handleFileUpload(e.target.files[0]);
+        e.target.value = '';
+      }
+    });
+
+    // Student Info Inputs
+    studentNameInput.addEventListener('input', (e) => {
+      state.studentName = e.target.value;
+    });
+    studentClassInput.addEventListener('input', (e) => {
+      state.studentClass = e.target.value;
+    });
+
+    // Rounding Mode Toggle
+    document.getElementById('round-exact').addEventListener('click', () => {
+      state.roundingMode = 'exact';
+      document.getElementById('round-exact').className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-white text-emerald-800 shadow-xs transition';
+      document.getElementById('round-whole').className = 'py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      recalculateAll();
+    });
+
+    document.getElementById('round-whole').addEventListener('click', () => {
+      state.roundingMode = 'whole';
+      document.getElementById('round-whole').className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-white text-emerald-800 shadow-xs transition';
+      document.getElementById('round-exact').className = 'py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      recalculateAll();
+    });
+
+    // Demo / Sample Data Button
+    document.getElementById('btn-demo').addEventListener('click', () => {
+      state.studentName = '1. Ayesha Khatun';
+      state.studentClass = 'IX - C';
+      state.marks = createSampleMarks();
+      state.scannedStudents = [];
+      document.getElementById('multi-student-tabs').classList.add('hidden');
+      syncInputsFromState();
+      switchToTab('manual');
+      showToast('Loaded sample marks for Ayesha Khatun!', 'success');
+    });
+
+    // Clear Button
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      state.studentName = '';
+      state.marks = createEmptyMarks();
+      state.scannedStudents = [];
+      document.getElementById('multi-student-tabs').classList.add('hidden');
+      document.getElementById('captured-preview-bar').classList.add('hidden');
+      syncInputsFromState();
+      showToast('Cleared all marks.', 'info');
+    });
+
+    // Copy Summary to Clipboard (using execCommand fallback for iframe safety)
+    document.getElementById('btn-copy-results').addEventListener('click', () => {
+      const lines = [
+        `EVALUATION REPORT REGISTER (${state.studentClass || 'IX-X'})`,
+        `Student: ${state.studentName || 'Unnamed Student'}`,
+        `----------------------------------------`
+      ];
+
+      SUBJECTS.forEach(subj => {
+        const f1 = document.getElementById(`cell-${subj.id}-f1_tot`).textContent;
+        const f2 = document.getElementById(`cell-${subj.id}-f2_tot`).textContent;
+        const f3 = document.getElementById(`cell-${subj.id}-f3_tot`).textContent;
+        const gt = document.getElementById(`cell-${subj.id}-grand`).textContent;
+        const av = document.getElementById(`cell-${subj.id}-avg`).textContent;
+        const gr = document.getElementById(`cell-${subj.id}-grade`).textContent;
+        lines.push(`${subj.short.padEnd(15)} | F1:${f1} F2:${f2} F3:${f3} | GT:${gt} | Avg:${av} | Grade:${gr}`);
+      });
+
+      lines.push(`----------------------------------------`);
+      lines.push(`Sum of Averages (Excl. Arabic): ${document.getElementById('sum-avg-excl-arabic').textContent} / 800`);
+      lines.push(`Grand Total (Excl. Arabic): ${document.getElementById('grand-total-excl-arabic').textContent} / 1600`);
+      lines.push(`Grand Total (All 9 Subjects): ${document.getElementById('grand-total-all').textContent} / 1800`);
+
+      const textArea = document.createElement('textarea');
+      textArea.value = lines.join('\n');
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-9999px';
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Register calculation summary copied!', 'success');
+      } catch (err) {
+        showToast('Unable to copy summary.', 'error');
+      }
+      document.body.removeChild(textArea);
+    });
+
+    // Modals (Photo Zoom & Grading Scale)
+    document.getElementById('btn-zoom-photo').addEventListener('click', () => {
+      document.getElementById('photo-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-zoom-photo-text').addEventListener('click', () => {
+      document.getElementById('photo-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-photo-modal').addEventListener('click', () => {
+      document.getElementById('photo-modal').classList.add('hidden');
+    });
+
+    document.getElementById('btn-scale-modal').addEventListener('click', () => {
+      document.getElementById('scale-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-scale-modal').addEventListener('click', () => {
+      document.getElementById('scale-modal').classList.add('hidden');
+    });
+
+    // Initialize Application on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      initTable();
+      recalculateAll();
+      startCamera();
+    });
+  </script>
+</body>
+</html>

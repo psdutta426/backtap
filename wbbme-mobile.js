@@ -114,7 +114,9 @@ function bound(){
  r.h=Math.max(30,Math.min(r.h,b.height-r.y));
  paint();
 }
-function loadImage(e){
+
+$(".choose").onclick=()=>file.click();
+$(".galleryBtn").onclick=()=>gallery.click();function loadImage(e){
  let f=e.target.files&&e.target.files[0];
  if(!f)return;
 
@@ -228,9 +230,7 @@ function blob(c,q){
    q
   );
  });
-}
-$(".choose").onclick=()=>file.click();
-$(".galleryBtn").onclick=()=>gallery.click();async function make90(c){
+   }async function make90(c){
  let w=c.width,h=c.height,out;
 
  for(let k=0;k<20;k++){

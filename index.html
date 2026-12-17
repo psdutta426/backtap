@@ -63,6 +63,10 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-api-key" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 active:scale-95 text-xs font-semibold text-emerald-100 border border-emerald-600/50 transition flex items-center gap-1" title="Configure Gemini API Key for GitHub Pages">
+          <i id="api-key-status-icon" class="fa-solid fa-key text-amber-300"></i>
+          <span class="hidden sm:inline">API Key</span>
+        </button>
         <button id="btn-scale-modal" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 active:scale-95 text-xs font-semibold text-emerald-100 border border-emerald-600/50 transition flex items-center gap-1">
           <i class="fa-solid fa-award text-amber-300"></i>
           <span class="hidden sm:inline">Grading Scale</span>
@@ -106,9 +110,24 @@
 
           <button id="btn-clear" type="button" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-700 border border-rose-200 text-xs font-bold transition flex items-center justify-center gap-1.5">
             <i class="fa-solid fa-rotate-left"></i>
-            <span>Clear</span>
+            <span>Next Student</span>
           </button>
         </div>
+      </div>
+
+      <!-- Internal Formative = 10 Quick Bar -->
+      <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <button id="btn-toggle-lock-formative" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-extrabold transition flex items-center gap-1.5 shadow-2xs">
+            <i id="lock-formative-icon" class="fa-solid fa-lock text-emerald-700"></i>
+            <span id="lock-formative-label">Formatives = 10 (Locked)</span>
+          </button>
+          <span class="text-[11px] text-slate-500 hidden sm:inline">All F1, F2 & F3 Internal Formatives default to 10</span>
+        </div>
+        <button id="btn-reset-formatives" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold border border-slate-200 transition flex items-center gap-1">
+          <i class="fa-solid fa-arrows-rotate text-emerald-700"></i>
+          <span>Reset Formatives to 10</span>
+        </button>
       </div>
     </section>
 
@@ -180,8 +199,8 @@
           <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center mb-3 relative">
             <i class="fa-solid fa-wand-magic-sparkles text-amber-300 text-2xl animate-bounce"></i>
           </div>
-          <p class="text-base font-extrabold text-white tracking-tight">Reading Handwritten Marks...</p>
-          <p class="text-xs text-emerald-200 mt-1 max-w-xs">Gemini Vision AI is extracting 1st, 2nd & 3rd term marks across all 9 subjects.</p>
+          <p class="text-base font-extrabold text-white tracking-tight">Reading Handwritten Summative Marks...</p>
+          <p class="text-xs text-emerald-200 mt-1 max-w-xs">Extracting F1, F2 & F3 Summative scores and auto-filling Internal Formatives = 10.</p>
         </div>
       </div>
 
@@ -288,7 +307,7 @@
             <span>Evaluation Report Register Sheet</span>
           </h2>
           <p class="text-[11px] text-slate-300">
-            Highlighted columns (<span class="text-amber-300 font-bold">Total 50/100, Grand Total, Average, Letter Grade</span>) auto-update live.
+            Internal Formatives are pre-filled with <span class="text-emerald-300 font-bold">10</span>. Enter or scan <span class="text-amber-300 font-bold">Summative</span> marks to calculate totals & averages.
           </p>
         </div>
         <button id="btn-copy-results" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
@@ -488,6 +507,40 @@
     </div>
   </div>
 
+  <!-- GEMINI API KEY MODAL (For GitHub Pages / Self-Hosted Use) -->
+  <div id="api-key-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="bg-emerald-900 text-white px-4 py-3 flex items-center justify-between">
+        <h3 class="text-sm font-extrabold flex items-center gap-2">
+          <i class="fa-solid fa-key text-amber-300"></i>
+          <span>Gemini API Key (GitHub Pages)</span>
+        </h3>
+        <button id="btn-close-api-modal" type="button" class="text-emerald-200 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          When hosted on GitHub Pages, enter your free Gemini API key to enable AI handwriting scanning. It is saved <strong>only in your browser</strong> (`localStorage`) and never uploaded anywhere.
+        </p>
+        <div>
+          <label for="api-key-input" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+            Your Gemini API Key
+          </label>
+          <input id="api-key-input" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 text-xs font-mono text-slate-900 outline-none" />
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="btn-clear-api-key" type="button" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">
+            Remove Key
+          </button>
+          <button id="btn-save-api-key" type="button" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm">
+            Save Key
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Hidden Offscreen Canvas for Capturing Video Frames -->
   <canvas id="capture-canvas" class="hidden"></canvas>
 
@@ -526,6 +579,7 @@
       studentClass: 'IX - C',
       roundingMode: 'exact', // 'exact' (1 decimal if .5) or 'whole' (Math.round)
       scanMode: 'single',    // 'single' or 'full'
+      lockFormatives: true,  // Keep all Internal Formatives locked at 10 by default
       scannedStudents: [],   // Array of student objects when multi-student scan occurs
       activeStudentIdx: 0,
       marks: createEmptyMarks(),
@@ -540,11 +594,11 @@
       SUBJECTS.forEach(s => {
         obj[s.id] = {
           f1_sum: null,
-          f1_form: null,
+          f1_form: 10,
           f2_sum: null,
-          f2_form: null,
+          f2_form: 10,
           f3_sum: null,
-          f3_form: null
+          f3_form: 10
         };
       });
       return obj;
@@ -763,6 +817,16 @@
           if (inp) {
             const val = m[field];
             inp.value = (val !== null && val !== undefined) ? val : '';
+            const isFormative = field.endsWith('_form');
+            if (isFormative) {
+              inp.readOnly = state.lockFormatives;
+              inp.tabIndex = state.lockFormatives ? -1 : 0;
+              inp.classList.toggle('bg-emerald-50/90', state.lockFormatives);
+              inp.classList.toggle('text-emerald-900', state.lockFormatives);
+              inp.classList.toggle('border-emerald-200', state.lockFormatives);
+              inp.classList.toggle('bg-white/90', !state.lockFormatives);
+              inp.classList.toggle('text-slate-900', !state.lockFormatives);
+            }
             if (val !== null && val > MAX_LIMITS[field]) {
               inp.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-700');
             } else {
@@ -780,17 +844,19 @@
       let sumAvgExclArabic = 0;
       let grandTotalExclArabic = 0;
       let grandTotalAll = 0;
-      let subjectsWithEntries = 0;
+      let subjectsWithSummative = 0;
 
       SUBJECTS.forEach(subj => {
         const m = state.marks[subj.id];
 
+        // Count a subject as entered when at least one Summative mark (or custom non-10 formative) is entered
+        const hasSummative = m.f1_sum !== null || m.f2_sum !== null || m.f3_sum !== null;
         const hasF1 = m.f1_sum !== null || m.f1_form !== null;
         const hasF2 = m.f2_sum !== null || m.f2_form !== null;
         const hasF3 = m.f3_sum !== null || m.f3_form !== null;
         const hasAny = hasF1 || hasF2 || hasF3;
 
-        if (hasAny) subjectsWithEntries++;
+        if (hasSummative) subjectsWithSummative++;
 
         const f1Tot = (m.f1_sum || 0) + (m.f1_form || 0);
         const f2Tot = (m.f2_sum || 0) + (m.f2_form || 0);
@@ -844,7 +910,7 @@
       coreGradeEl.textContent = coreGrade;
       coreGradeEl.className = `px-2 py-0.5 rounded font-extrabold text-xs ${getGradeBadgeClasses(coreGrade)}`;
 
-      document.getElementById('subjects-filled-badge').textContent = `${subjectsWithEntries} / 9 Subjects Entered`;
+      document.getElementById('subjects-filled-badge').textContent = `${subjectsWithSummative} / 9 Summative Entered`;
     }
 
     // =========================================================================
@@ -969,7 +1035,7 @@
 
       const promptText = state.scanMode === 'single'
         ? `Analyze this photo of a High Madrasah "EVALUATION REPORT REGISTER" table for a SINGLE student block (the primary/most centered student block of 9 subjects).
-Extract the student's handwritten name (usually written vertically on the left margin, e.g., "1. Ayesha Khatun"), the class if visible, and the handwritten marks in each of the 9 subject rows in exact order:
+Extract the student's handwritten name (usually written vertically on the left margin, e.g., "1. Ayesha Khatun"), the class if visible, and ONLY the 3 handwritten SUMMATIVE mark columns for each of the 9 subject rows in exact order:
 1. 1st Language BENGALI
 2. 2nd Language ENGLISH
 3. MATHEMATICS
@@ -980,34 +1046,30 @@ Extract the student's handwritten name (usually written vertically on the left m
 8. ARABIC
 9. ISLAM PARICHAY
 
-For each subject row, read ONLY the 6 input mark columns (ignore Total 50, Total 100, Grand Total, Average, Letter Grade):
-- f1_sum: 1st Term (F1) Summative (max 40)
-- f1_form: 1st Term (F1) Internal Formative (max 10)
-- f2_sum: 2nd Term (F2) Summative (max 40)
-- f2_form: 2nd Term (F2) Internal Formative (max 10)
-- f3_sum: 3rd Term (F3) Summative (max 90)
-- f3_form: 3rd Term (F3) Internal Formative (max 10)
-
-CRITICAL: If a cell is blank/empty, return null (do NOT guess or invent numbers). If a cell has a handwritten 0, return 0.`
+IMPORTANT REGISTER RULE:
+- All "Internal Formative 10" columns (F1 Internal Formative 10, F2 Internal Formative 10, F3 Internal Formative 10) are ALREADY known to be 10 — DO NOT confuse the repeated column of "10"s in the Internal Formative columns with the Summative columns!
+- Read ONLY the 3 Summative columns (immediately to the left of each "Internal Formative 10" column):
+  - f1_sum: 1st Term (F1) Summative (max 40)
+  - f2_sum: 2nd Term (F2) Summative (max 40)
+  - f3_sum: 3rd Term (F3) Summative (max 90)
+- Ignore Total 50, Total 100, Grand Total, Average, and Letter Grade columns.
+- CRITICAL: If a Summative cell is blank/empty, return null (do NOT guess or invent numbers). If a cell has a handwritten 0, return 0.`
         : `Analyze this photo of a High Madrasah "EVALUATION REPORT REGISTER" page which may contain up to 3 student blocks stacked vertically.
-Extract EVERY visible student block (1 to 3 students). For each student, extract their handwritten name on the left margin and all 9 subject rows (BENGALI, ENGLISH, MATHEMATICS, PHY.SCIENCE, LIFE SCIENCE, HISTORY, GEOGRAPHY, ARABIC, ISLAM PARICHAY) with the 6 input mark columns:
-- f1_sum (max 40), f1_form (max 10)
-- f2_sum (max 40), f2_form (max 10)
-- f3_sum (max 90), f3_form (max 10)
-CRITICAL: If a cell is blank/empty, return null. Only return numbers that are actually written in the cells.`;
+Extract EVERY visible student block (1 to 3 students). For each student, extract their handwritten name on the left margin and all 9 subject rows (BENGALI, ENGLISH, MATHEMATICS, PHY.SCIENCE, LIFE SCIENCE, HISTORY, GEOGRAPHY, ARABIC, ISLAM PARICHAY) with ONLY the 3 Summative mark columns:
+- f1_sum: 1st Term (F1) Summative (max 40)
+- f2_sum: 2nd Term (F2) Summative (max 40)
+- f3_sum: 3rd Term (F3) Summative (max 90)
+IMPORTANT: Ignore the repeated "10"s in the Internal Formative 10 columns—do not mistake them for Summative marks. If a Summative cell is blank/empty, return null.`;
 
       const subjectRowSchema = {
         type: "OBJECT",
         properties: {
           subject: { type: "STRING" },
           f1_sum:  { type: "NUMBER", nullable: true },
-          f1_form: { type: "NUMBER", nullable: true },
           f2_sum:  { type: "NUMBER", nullable: true },
-          f2_form: { type: "NUMBER", nullable: true },
-          f3_sum:  { type: "NUMBER", nullable: true },
-          f3_form: { type: "NUMBER", nullable: true }
+          f3_sum:  { type: "NUMBER", nullable: true }
         },
-        required: ["subject", "f1_sum", "f1_form", "f2_sum", "f2_form", "f3_sum", "f3_form"]
+        required: ["subject", "f1_sum", "f2_sum", "f3_sum"]
       };
 
       const responseSchema = {
@@ -1054,7 +1116,7 @@ CRITICAL: If a cell is blank/empty, return null. Only return numbers that are ac
         }
       };
 
-      const apiKey = "";
+      const apiKey = localStorage.getItem('gemini_register_api_key') || "";
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
 
       try {
@@ -1086,7 +1148,12 @@ CRITICAL: If a cell is blank/empty, return null. Only return numbers that are ac
         switchToTab('manual'); // Scroll smoothly to the calculated table
         showToast(`Extracted marks for ${state.scannedStudents.length} student(s)!`, 'success');
       } catch (err) {
-        showToast('Could not read marks clearly. Try closer lighting or edit manually.', 'error');
+        if (!apiKey && window.location.hostname.includes('github.io')) {
+          showToast('API Key required on GitHub Pages. Tap the Key icon at top-right.', 'error');
+          document.getElementById('api-key-modal').classList.remove('hidden');
+        } else {
+          showToast('Could not read marks clearly. Try closer lighting, check API key, or edit manually.', 'error');
+        }
       } finally {
         aiLoadingOverlay.classList.add('hidden');
       }
@@ -1109,6 +1176,7 @@ CRITICAL: If a cell is blank/empty, return null. Only return numbers that are ac
     }
 
     // Normalize AI subject names/order into the strict 9-subject dictionary
+    // Internal Formatives (f1_form, f2_form, f3_form) always default to 10
     function mapAiSubjectsToMarks(aiSubjects) {
       const marks = createEmptyMarks();
       const keywords = [
@@ -1139,11 +1207,11 @@ CRITICAL: If a cell is blank/empty, return null. Only return numbers that are ac
         if (targetId) {
           marks[targetId] = {
             f1_sum:  sanitizeNumber(item.f1_sum),
-            f1_form: sanitizeNumber(item.f1_form),
+            f1_form: 10,
             f2_sum:  sanitizeNumber(item.f2_sum),
-            f2_form: sanitizeNumber(item.f2_form),
+            f2_form: 10,
             f3_sum:  sanitizeNumber(item.f3_sum),
-            f3_form: sanitizeNumber(item.f3_form)
+            f3_form: 10
           };
         }
       });
@@ -1267,26 +1335,27 @@ CRITICAL: If a cell is blank/empty, return null. Only return numbers that are ac
     studentNameInput.addEventListener('input', (e) => {
       state.studentName = e.target.value;
     });
+
     studentClassInput.addEventListener('input', (e) => {
       state.studentClass = e.target.value;
     });
 
     // Rounding Mode Toggle
-    document.getElementById('round-exact').addEventListener('click', () => {
+    document.getElementById('round-exact').addEventListener('click', (e) => {
       state.roundingMode = 'exact';
-      document.getElementById('round-exact').className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-white text-emerald-800 shadow-xs transition';
+      e.target.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-white text-emerald-800 shadow-xs transition';
       document.getElementById('round-whole').className = 'py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
       recalculateAll();
     });
 
-    document.getElementById('round-whole').addEventListener('click', () => {
+    document.getElementById('round-whole').addEventListener('click', (e) => {
       state.roundingMode = 'whole';
-      document.getElementById('round-whole').className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-white text-emerald-800 shadow-xs transition';
+      e.target.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-white text-emerald-800 shadow-xs transition';
       document.getElementById('round-exact').className = 'py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
       recalculateAll();
     });
 
-    // Demo / Sample Data Button
+    // Sample Data Button
     document.getElementById('btn-demo').addEventListener('click', () => {
       state.studentName = '1. Ayesha Khatun';
       state.studentClass = 'IX - C';
@@ -1295,10 +1364,10 @@ CRITICAL: If a cell is blank/empty, return null. Only return numbers that are ac
       document.getElementById('multi-student-tabs').classList.add('hidden');
       syncInputsFromState();
       switchToTab('manual');
-      showToast('Loaded sample marks for Ayesha Khatun!', 'success');
+      showToast('Loaded Ayesha Khatun sample marks (all Formatives = 10).', 'success');
     });
 
-    // Clear Button
+    // Clear / Next Student Button (keeps all Internal Formatives = 10)
     document.getElementById('btn-clear').addEventListener('click', () => {
       state.studentName = '';
       state.marks = createEmptyMarks();
@@ -1306,7 +1375,39 @@ CRITICAL: If a cell is blank/empty, return null. Only return numbers that are ac
       document.getElementById('multi-student-tabs').classList.add('hidden');
       document.getElementById('captured-preview-bar').classList.add('hidden');
       syncInputsFromState();
-      showToast('Cleared all marks.', 'info');
+      showToast('Ready for next student (all Formatives = 10).', 'info');
+    });
+
+    // Lock / Unlock Formatives = 10 Toggle
+    document.getElementById('btn-toggle-lock-formative').addEventListener('click', () => {
+      state.lockFormatives = !state.lockFormatives;
+      const btn = document.getElementById('btn-toggle-lock-formative');
+      const icon = document.getElementById('lock-formative-icon');
+      const label = document.getElementById('lock-formative-label');
+
+      if (state.lockFormatives) {
+        btn.className = 'px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-extrabold transition flex items-center gap-1.5 shadow-2xs';
+        icon.className = 'fa-solid fa-lock text-emerald-700';
+        label.textContent = 'Formatives = 10 (Locked)';
+        showToast('Internal Formatives locked at 10 (Tab jumps directly between Summative boxes).', 'info');
+      } else {
+        btn.className = 'px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold transition flex items-center gap-1.5 shadow-2xs';
+        icon.className = 'fa-solid fa-lock-open text-amber-700';
+        label.textContent = 'Formatives Editable';
+        showToast('Internal Formative cells unlocked for manual editing.', 'info');
+      }
+      syncInputsFromState();
+    });
+
+    // Reset all Internal Formatives back to 10
+    document.getElementById('btn-reset-formatives').addEventListener('click', () => {
+      SUBJECTS.forEach(subj => {
+        state.marks[subj.id].f1_form = 10;
+        state.marks[subj.id].f2_form = 10;
+        state.marks[subj.id].f3_form = 10;
+      });
+      syncInputsFromState();
+      showToast('All Internal Formatives reset to 10.', 'success');
     });
 
     // Copy Summary to Clipboard (using execCommand fallback for iframe safety)
@@ -1365,10 +1466,47 @@ CRITICAL: If a cell is blank/empty, return null. Only return numbers that are ac
       document.getElementById('scale-modal').classList.add('hidden');
     });
 
+    // API Key Modal Handlers (for GitHub Pages)
+    const apiKeyModal = document.getElementById('api-key-modal');
+    const apiKeyInput = document.getElementById('api-key-input');
+    const apiKeyStatusIcon = document.getElementById('api-key-status-icon');
+
+    function updateApiKeyIcon() {
+      const hasKey = !!localStorage.getItem('gemini_register_api_key');
+      apiKeyStatusIcon.className = hasKey
+        ? 'fa-solid fa-key text-emerald-400'
+        : 'fa-solid fa-key text-amber-300';
+    }
+
+    document.getElementById('btn-api-key').addEventListener('click', () => {
+      apiKeyInput.value = localStorage.getItem('gemini_register_api_key') || '';
+      apiKeyModal.classList.remove('hidden');
+    });
+    document.getElementById('btn-close-api-modal').addEventListener('click', () => {
+      apiKeyModal.classList.add('hidden');
+    });
+    document.getElementById('btn-save-api-key').addEventListener('click', () => {
+      const val = apiKeyInput.value.trim();
+      if (val) {
+        localStorage.setItem('gemini_register_api_key', val);
+        showToast('Gemini API Key saved to this browser!', 'success');
+      }
+      updateApiKeyIcon();
+      apiKeyModal.classList.add('hidden');
+    });
+    document.getElementById('btn-clear-api-key').addEventListener('click', () => {
+      localStorage.removeItem('gemini_register_api_key');
+      apiKeyInput.value = '';
+      updateApiKeyIcon();
+      showToast('API Key removed from browser.', 'info');
+      apiKeyModal.classList.add('hidden');
+    });
+
     // Initialize Application on Load
     window.addEventListener('DOMContentLoaded', () => {
+      updateApiKeyIcon();
       initTable();
-      recalculateAll();
+      syncInputsFromState();
       startCamera();
     });
   </script>

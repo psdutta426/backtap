@@ -63,8 +63,9 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btn-api-key" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 active:scale-95 text-xs font-semibold text-emerald-100 border border-emerald-600/50 transition flex items-center gap-1" title="Configure Gemini API Key for GitHub Pages">
+        <button id="btn-api-key" type="button" class="relative px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 active:scale-95 text-xs font-semibold text-emerald-100 border border-emerald-600/50 transition flex items-center gap-1.5" title="Configure Gemini API Key & Model for GitHub Pages">
           <i id="api-key-status-icon" class="fa-solid fa-key text-amber-300"></i>
+          <span id="api-key-dot" class="w-2 h-2 rounded-full bg-rose-500 ring-2 ring-emerald-900"></span>
           <span class="hidden sm:inline">API Key</span>
         </button>
         <button id="btn-scale-modal" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 active:scale-95 text-xs font-semibold text-emerald-100 border border-emerald-600/50 transition flex items-center gap-1">
@@ -106,7 +107,7 @@
             <i class="fa-solid fa-image"></i>
             <span>Upload Photo</span>
           </label>
-          <input id="file-upload" type="file" accept="image/*" class="hidden" />
+          <input id="file-upload" type="file" accept="image/*" capture="environment" class="hidden" />
 
           <button id="btn-clear" type="button" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-700 border border-rose-200 text-xs font-bold transition flex items-center justify-center gap-1.5">
             <i class="fa-solid fa-rotate-left"></i>
@@ -258,6 +259,24 @@
       <div id="multi-student-tabs" class="hidden mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-2 overflow-x-auto">
         <span class="text-[11px] font-bold text-slate-500 uppercase shrink-0">Students Found:</span>
         <div id="student-tab-buttons" class="flex items-center gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- ON-SCREEN API ERROR BOX (Shows exact HTTP status & JSON message) -->
+    <section id="api-error-box" class="hidden bg-rose-50 border-2 border-rose-300 rounded-2xl p-3.5 shadow-sm">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-start gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 mt-0.5">
+            <i class="fa-solid fa-circle-exclamation text-base"></i>
+          </div>
+          <div class="min-w-0">
+            <h4 id="api-error-title" class="text-xs sm:text-sm font-extrabold text-rose-900">API Request Failed</h4>
+            <pre id="api-error-detail" class="mt-1.5 text-[11px] font-mono text-rose-800 bg-white/80 border border-rose-200 rounded-lg p-2 overflow-x-auto whitespace-pre-wrap break-words max-h-40"></pre>
+          </div>
+        </div>
+        <button id="btn-close-error-box" type="button" class="text-rose-500 hover:text-rose-800 p-1 shrink-0" title="Dismiss error">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
       </div>
     </section>
 
@@ -521,7 +540,17 @@
       </div>
       <div class="p-4 space-y-3">
         <p class="text-xs text-slate-600 leading-relaxed">
-          When hosted on GitHub Pages, enter your free Gemini API key to enable AI handwriting scanning. It is saved <strong>only in your browser</strong> (`localStorage`) and never uploaded anywhere.
+          When hosted on GitHub Pages, enter your free Gemini API key to enable AI handwriting scanning. It is saved <strong>only in your browser</strong> (<code class="px-1 py-0.5 rounded bg-slate-100 font-mono text-[10px]">localStorage</code>) and never uploaded anywhere.
+        </p>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <span class="text-[11px] text-emerald-900 font-semibold">Need a free API key?</span>
+          <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold inline-flex items-center gap-1 shrink-0">
+            <span>Get Key on AI Studio</span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+          </a>
+        </div>
+        <p id="api-key-prompt-msg" class="hidden text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2">
+          <i class="fa-solid fa-circle-info mr-1"></i> Please enter and save your Gemini API key first to scan register photos.
         </p>
         <div>
           <label for="api-key-input" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
@@ -529,12 +558,22 @@
           </label>
           <input id="api-key-input" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 text-xs font-mono text-slate-900 outline-none" />
         </div>
+        <div>
+          <label for="api-model-select" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+            Gemini Model
+          </label>
+          <select id="api-model-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 text-xs font-bold text-slate-900 outline-none">
+            <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite (Default / Fastest)</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash (Higher Accuracy)</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Legacy Fallback)</option>
+          </select>
+        </div>
         <div class="flex items-center justify-between gap-2 pt-1">
           <button id="btn-clear-api-key" type="button" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">
             Remove Key
           </button>
           <button id="btn-save-api-key" type="button" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm">
-            Save Key
+            Save Key & Model
           </button>
         </div>
       </div>
@@ -1020,7 +1059,39 @@
     // =========================================================================
     // GEMINI VISION AI HANDWRITING EXTRACTION
     // =========================================================================
+    function getSavedApiKey() {
+      return (localStorage.getItem('gemini_api_key') || localStorage.getItem('gemini_register_api_key') || '').trim();
+    }
+
+    function getSavedModel() {
+      return localStorage.getItem('gemini_model') || 'gemini-3.5-flash-lite';
+    }
+
+    function showApiError(title, detail) {
+      document.getElementById('api-error-title').textContent = title;
+      document.getElementById('api-error-detail').textContent = detail;
+      document.getElementById('api-error-box').classList.remove('hidden');
+    }
+
+    function hideApiError() {
+      document.getElementById('api-error-box').classList.add('hidden');
+    }
+
     async function processRegisterImage(dataUrl) {
+      hideApiError();
+
+      const apiKey = getSavedApiKey();
+      const model = getSavedModel();
+
+      if (!apiKey) {
+        document.getElementById('api-key-prompt-msg').classList.remove('hidden');
+        document.getElementById('api-key-input').value = '';
+        document.getElementById('api-model-select').value = model;
+        document.getElementById('api-key-modal').classList.remove('hidden');
+        showToast('Please enter your Gemini API key first.', 'error');
+        return;
+      }
+
       state.capturedDataUrl = dataUrl;
       const base64Data = dataUrl.split(',')[1];
 
@@ -1053,7 +1124,8 @@ IMPORTANT REGISTER RULE:
   - f2_sum: 2nd Term (F2) Summative (max 40)
   - f3_sum: 3rd Term (F3) Summative (max 90)
 - Ignore Total 50, Total 100, Grand Total, Average, and Letter Grade columns.
-- CRITICAL: If a Summative cell is blank/empty, return null (do NOT guess or invent numbers). If a cell has a handwritten 0, return 0.`
+- CRITICAL: If a Summative cell is blank/empty, return null (do NOT guess or invent numbers). If a cell has a handwritten 0, return 0.
+- Always return all 9 subject rows in exact top-to-bottom order so rows like PHY.SCIENCE (row 4) and GEOGRAPHY (row 7) are never skipped.`
         : `Analyze this photo of a High Madrasah "EVALUATION REPORT REGISTER" page which may contain up to 3 student blocks stacked vertically.
 Extract EVERY visible student block (1 to 3 students). For each student, extract their handwritten name on the left margin and all 9 subject rows (BENGALI, ENGLISH, MATHEMATICS, PHY.SCIENCE, LIFE SCIENCE, HISTORY, GEOGRAPHY, ARABIC, ISLAM PARICHAY) with ONLY the 3 Summative mark columns:
 - f1_sum: 1st Term (F1) Summative (max 40)
@@ -1111,13 +1183,11 @@ IMPORTANT: Ignore the repeated "10"s in the Internal Formative 10 columns—do n
         ],
         generationConfig: {
           responseMimeType: "application/json",
-          responseSchema: responseSchema,
-          temperature: 0.1
+          responseSchema: responseSchema
         }
       };
 
-      const apiKey = localStorage.getItem('gemini_register_api_key') || "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
       try {
         const result = await fetchWithBackoff(apiUrl, {
@@ -1148,27 +1218,34 @@ IMPORTANT: Ignore the repeated "10"s in the Internal Formative 10 columns—do n
         switchToTab('manual'); // Scroll smoothly to the calculated table
         showToast(`Extracted marks for ${state.scannedStudents.length} student(s)!`, 'success');
       } catch (err) {
-        if (!apiKey && window.location.hostname.includes('github.io')) {
-          showToast('API Key required on GitHub Pages. Tap the Key icon at top-right.', 'error');
-          document.getElementById('api-key-modal').classList.remove('hidden');
-        } else {
-          showToast('Could not read marks clearly. Try closer lighting, check API key, or edit manually.', 'error');
-        }
+        showApiError(`Gemini API Error (${model})`, err.message || String(err));
+        showToast('Scan failed. See the error box above for details.', 'error');
       } finally {
         aiLoadingOverlay.classList.add('hidden');
       }
     }
 
     // Exponential backoff wrapper for API reliability
-    async function fetchWithBackoff(url, options, maxRetries = 3) {
+    async function fetchWithBackoff(url, options, maxRetries = 2) {
       let delay = 1000;
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
         const response = await fetch(url, options);
         if (response.ok) {
           return await response.json();
         }
+        let errBody = '';
+        try {
+          const jsonErr = await response.json();
+          errBody = JSON.stringify(jsonErr, null, 2);
+        } catch (e) {
+          try {
+            errBody = await response.text();
+          } catch (e2) {
+            errBody = response.statusText || 'Unknown error';
+          }
+        }
         if (attempt === maxRetries || (response.status !== 429 && response.status < 500)) {
-          throw new Error(`API HTTP ${response.status}`);
+          throw new Error(`HTTP ${response.status} ${response.statusText}\n${errBody}`);
         }
         await new Promise(res => setTimeout(res, delay));
         delay *= 2;
@@ -1180,20 +1257,20 @@ IMPORTANT: Ignore the repeated "10"s in the Internal Formative 10 columns—do n
     function mapAiSubjectsToMarks(aiSubjects) {
       const marks = createEmptyMarks();
       const keywords = [
-        { id: 'bengali',   keys: ['bengali', '1st'] },
-        { id: 'english',   keys: ['english', '2nd'] },
+        { id: 'bengali',   keys: ['bengali', '1st', 'ben'] },
+        { id: 'english',   keys: ['english', '2nd', 'eng'] },
         { id: 'math',      keys: ['math'] },
-        { id: 'phy_sc',    keys: ['phy'] },
-        { id: 'life_sc',   keys: ['life'] },
+        { id: 'geography', keys: ['geo', 'geog', 'geogr', 'geography'] },
+        { id: 'phy_sc',    keys: ['phy.', 'phys', 'physical', 'p.sc', 'p sc', 'p.science'] },
+        { id: 'life_sc',   keys: ['life', 'l.sc', 'l sc', 'l.science', 'bio'] },
         { id: 'history',   keys: ['hist'] },
-        { id: 'geography', keys: ['geo'] },
         { id: 'arabic',    keys: ['arab'] },
         { id: 'islam',     keys: ['islam', 'parichay'] }
       ];
 
       aiSubjects.forEach((item, index) => {
         let targetId = null;
-        const nameLower = (item.subject || '').toLowerCase();
+        const nameLower = (item.subject || '').toLowerCase().replace(/[^a-z0-9. ]/g, '').trim();
         for (const kw of keywords) {
           if (kw.keys.some(k => nameLower.includes(k))) {
             targetId = kw.id;
@@ -1469,17 +1546,29 @@ IMPORTANT: Ignore the repeated "10"s in the Internal Formative 10 columns—do n
     // API Key Modal Handlers (for GitHub Pages)
     const apiKeyModal = document.getElementById('api-key-modal');
     const apiKeyInput = document.getElementById('api-key-input');
+    const apiModelSelect = document.getElementById('api-model-select');
     const apiKeyStatusIcon = document.getElementById('api-key-status-icon');
+    const apiKeyDot = document.getElementById('api-key-dot');
+    const apiKeyPromptMsg = document.getElementById('api-key-prompt-msg');
 
     function updateApiKeyIcon() {
-      const hasKey = !!localStorage.getItem('gemini_register_api_key');
+      const hasKey = !!getSavedApiKey();
       apiKeyStatusIcon.className = hasKey
-        ? 'fa-solid fa-key text-emerald-400'
+        ? 'fa-solid fa-key text-emerald-300'
         : 'fa-solid fa-key text-amber-300';
+      if (apiKeyDot) {
+        apiKeyDot.className = hasKey
+          ? 'w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-emerald-900'
+          : 'w-2 h-2 rounded-full bg-rose-500 ring-2 ring-emerald-900';
+      }
     }
 
+    document.getElementById('btn-close-error-box').addEventListener('click', hideApiError);
+
     document.getElementById('btn-api-key').addEventListener('click', () => {
-      apiKeyInput.value = localStorage.getItem('gemini_register_api_key') || '';
+      apiKeyPromptMsg.classList.add('hidden');
+      apiKeyInput.value = getSavedApiKey();
+      apiModelSelect.value = getSavedModel();
       apiKeyModal.classList.remove('hidden');
     });
     document.getElementById('btn-close-api-modal').addEventListener('click', () => {
@@ -1487,14 +1576,22 @@ IMPORTANT: Ignore the repeated "10"s in the Internal Formative 10 columns—do n
     });
     document.getElementById('btn-save-api-key').addEventListener('click', () => {
       const val = apiKeyInput.value.trim();
+      const model = apiModelSelect.value;
+      localStorage.setItem('gemini_model', model);
       if (val) {
+        localStorage.setItem('gemini_api_key', val);
         localStorage.setItem('gemini_register_api_key', val);
-        showToast('Gemini API Key saved to this browser!', 'success');
+        hideApiError();
+        showToast(`Saved API key & model (${model})!`, 'success');
+      } else {
+        showToast(`Model updated to ${model}. Enter an API key to scan.`, 'info');
       }
+      apiKeyPromptMsg.classList.add('hidden');
       updateApiKeyIcon();
       apiKeyModal.classList.add('hidden');
     });
     document.getElementById('btn-clear-api-key').addEventListener('click', () => {
+      localStorage.removeItem('gemini_api_key');
       localStorage.removeItem('gemini_register_api_key');
       apiKeyInput.value = '';
       updateApiKeyIcon();

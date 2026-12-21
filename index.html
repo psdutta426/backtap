@@ -45,6 +45,38 @@
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen pb-24">
 
+  <!-- APP LOCK SCREEN (PIN / PASSWORD OVERLAY) -->
+  <div id="app-lock-screen" class="fixed inset-0 z-[100] bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-950 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-2xl border border-emerald-500/30 text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center mb-3 shadow-inner">
+        <i class="fa-solid fa-lock text-2xl"></i>
+      </div>
+      <h2 class="text-lg font-extrabold text-slate-900 tracking-tight">Register Scanner Locked</h2>
+      <p class="text-xs text-slate-500 mt-1 mb-4">Enter your passcode to open the app</p>
+
+      <form id="app-lock-form" class="space-y-3">
+        <input
+          id="app-lock-input"
+          type="password"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="Enter PIN (default: 1234)"
+          class="w-full px-4 py-3 text-center font-mono-num text-lg tracking-widest font-bold rounded-xl border-2 border-slate-200 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 outline-none bg-slate-50 text-slate-900"
+        />
+        <p id="app-lock-error" class="hidden text-xs font-bold text-rose-600">
+          Incorrect passcode. Please try again.
+        </p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 active:scale-95 text-white font-extrabold text-sm shadow-md transition">
+          <i class="fa-solid fa-unlock mr-1.5"></i> Unlock App
+        </button>
+      </form>
+
+      <p class="text-[10px] text-slate-400 mt-4">
+        Default PIN: <span class="font-mono font-bold text-slate-600">1234</span> • Change <code class="font-mono">APP_PASSCODE</code> in HTML to customize.
+      </p>
+    </div>
+  </div>
+
   <!-- Top App Bar -->
   <header class="bg-emerald-900 text-white sticky top-0 z-30 shadow-md">
     <div class="max-w-5xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
@@ -63,6 +95,10 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-lock-app" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 active:scale-95 text-xs font-semibold text-emerald-100 border border-emerald-600/50 transition flex items-center gap-1" title="Lock App">
+          <i class="fa-solid fa-lock text-amber-300"></i>
+          <span class="hidden sm:inline">Lock</span>
+        </button>
         <button id="btn-api-key" type="button" class="relative px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 active:scale-95 text-xs font-semibold text-emerald-100 border border-emerald-600/50 transition flex items-center gap-1.5" title="Configure Gemini API Key & Model for GitHub Pages">
           <i id="api-key-status-icon" class="fa-solid fa-key text-amber-300"></i>
           <span id="api-key-dot" class="w-2 h-2 rounded-full bg-rose-500 ring-2 ring-emerald-900"></span>
@@ -588,6 +624,9 @@
      * Evaluation Report Register Scanner & Calculator
      * High Madrasah Class IX-X (WBBME Format)
      */
+
+    // Change this passcode to whatever PIN or password you prefer
+    const APP_PASSCODE = '3146';
 
     // 1. Official 9 Subjects in exact register order
     const SUBJECTS = [
@@ -1601,10 +1640,51 @@ IMPORTANT: Ignore the repeated "10"s in the Internal Formative 10 columns—do n
 
     // Initialize Application on Load
     window.addEventListener('DOMContentLoaded', () => {
-      updateApiKeyIcon();
-      initTable();
-      syncInputsFromState();
-      startCamera();
+      const lockScreen = document.getElementById('app-lock-screen');
+      const lockForm = document.getElementById('app-lock-form');
+      const lockInput = document.getElementById('app-lock-input');
+      const lockError = document.getElementById('app-lock-error');
+      let appInitialized = false;
+
+      function startAppOnce() {
+        if (appInitialized) return;
+        appInitialized = true;
+        updateApiKeyIcon();
+        initTable();
+        syncInputsFromState();
+        startCamera();
+      }
+
+      function unlockApp() {
+        sessionStorage.setItem('register_app_unlocked', 'true');
+        lockScreen.classList.add('hidden');
+        lockError.classList.add('hidden');
+        lockInput.value = '';
+        startAppOnce();
+      }
+
+      if (sessionStorage.getItem('register_app_unlocked') === 'true') {
+        lockScreen.classList.add('hidden');
+        startAppOnce();
+      }
+
+      lockForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (lockInput.value.trim() === APP_PASSCODE) {
+          unlockApp();
+        } else {
+          lockError.classList.remove('hidden');
+          lockInput.value = '';
+          lockInput.focus();
+        }
+      });
+
+      document.getElementById('btn-lock-app').addEventListener('click', () => {
+        sessionStorage.removeItem('register_app_unlocked');
+        stopCamera();
+        lockScreen.classList.remove('hidden');
+        lockInput.focus();
+      });
     });
   </script>
 </body>
